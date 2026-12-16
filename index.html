@@ -1023,12 +1023,20 @@
           </div>
 
           <div class="clay-section-card" style="margin-bottom:0;" id="dashAddAnchor">
-            <h3 class="section-title" style="margin-bottom:4px;">➕ Tambah Akun Siswa (PIN 6 Angka)</h3>
-            <p style="margin:0 0 12px; font-size:0.84rem; color:var(--text-muted); font-weight:600;">Siswa masuk menggunakan kartu nama & PIN 6 digit.</p>
+            <h3 class="section-title" style="margin-bottom:4px;">➕ Tambah Akun Siswa</h3>
+            <p style="margin:0 0 12px; font-size:0.84rem; color:var(--text-muted); font-weight:600;">Isi username sendiri. Siswa masuk menggunakan username dan PIN.</p>
             <div class="form-grid-compact">
               <div>
                 <label style="font-size:0.8rem; font-weight:700;">Nama Siswa</label>
                 <input type="text" id="newSiswaNama" class="tactile-input" placeholder="Contoh: Rafi">
+              </div>
+              <div>
+                <label style="font-size:0.8rem; font-weight:700;">Username Login</label>
+                <input type="text" id="newSiswaUsername" class="tactile-input" placeholder="contoh: rafi01" maxlength="40" autocomplete="off">
+              </div>
+              <div id="newSiswaGuruWrap">
+                <label style="font-size:0.8rem; font-weight:700;">Guru Penanggung Jawab</label>
+                <select id="newSiswaGuru" class="tactile-input"><option value="">Belum ditentukan</option></select>
               </div>
               <div>
                 <label style="font-size:0.8rem; font-weight:700;">Usia</label>
@@ -1097,7 +1105,8 @@
                 <tr>
                   <th>Siswa</th>
                   <th>Usia</th>
-                  <th>PIN (6 Digit)</th>
+                  <th>Username</th>
+                  <th>Guru Penanggung Jawab</th>
                   <th>Bintang</th>
                   <th>Modul Selesai</th>
                   <th>Aksi</th>
@@ -1855,6 +1864,23 @@
         return matchAge && matchSearch;
       });
       const staff = users.filter(u => u.role !== 'siswa');
+      const teacherWrap = document.getElementById('newSiswaGuruWrap');
+      const teacherSelect = document.getElementById('newSiswaGuru');
+      if (teacherWrap && teacherSelect) {
+        const isAdmin = !!(activeUser && activeUser.role === 'admin');
+        teacherWrap.style.display = isAdmin ? '' : 'none';
+        const currentTeacher = teacherSelect.value;
+        teacherSelect.innerHTML = '<option value="">Belum ditentukan</option>';
+        if (isAdmin) {
+          users.filter(u => u.role === 'guru' && u.status !== 'nonaktif').forEach(t => {
+            const option = document.createElement('option');
+            option.value = t.id;
+            option.textContent = t.nama + (t.kelasUsia ? ' — Usia ' + t.kelasUsia : '');
+            teacherSelect.appendChild(option);
+          });
+          if ([...teacherSelect.options].some(o => o.value === currentTeacher)) teacherSelect.value = currentTeacher;
+        }
+      }
 
       const overviewGrid = document.getElementById('dashOverviewCards');
       overviewGrid.innerHTML = '';
@@ -1915,7 +1941,7 @@
               <span style="font-size:1.8rem;">${s.avatar || '🐲'}</span>
               <div>
                 <div style="font-weight:800; font-size:0.95rem;">${s.nama} (Usia ${s.usia} Th)</div>
-                <div style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Selesai ${d} dari 20 modul • PIN: <b>${s.pin || '123456'}</b></div>
+                <div style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Selesai ${d} dari 20 modul • Username: <b>${s.username || '-'}</b></div>
               </div>
             </div>
             <span style="background:var(--pastel-peach); color:#9E3B33; padding:4px 10px; border-radius:10px; font-size:0.78rem; font-weight:700;">⭐ ${s.stars || 0}</span>
@@ -1930,7 +1956,7 @@
       tBody.innerHTML = '';
 
       if (students.length === 0) {
-        sBody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted); font-weight:700;">Tidak ada data siswa pada kelompok usia yang dipilih.</td></tr>';
+        sBody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-muted); font-weight:700;">Tidak ada data siswa pada kelompok usia yang dipilih.</td></tr>';
       } else {
         students.forEach(u => {
           const doneCount = u.completed ? Object.keys(u.completed).length : 0;
@@ -1938,7 +1964,8 @@
           tr.innerHTML = `
             <td>${u.avatar || '🐲'} <b>${u.nama}</b></td>
             <td>${u.usia} Th</td>
-            <td><span style="background:var(--pastel-sky); color:#2D5D8A; padding:4px 8px; border-radius:8px; font-weight:800;">${u.pin || '123456'}</span></td>
+            <td><span style="background:var(--pastel-sky); color:#2D5D8A; padding:4px 8px; border-radius:8px; font-weight:800;">${u.username || '-'}</span></td>
+            <td>${activeUser && activeUser.role === 'admin' ? `<div style="display:flex;gap:5px;min-width:170px;"><select id="assignTeacher_${u.id}" class="tactile-input" style="padding:5px;min-width:110px;"><option value="">Belum ditentukan</option>${users.filter(t => t.role === 'guru' && t.status !== 'nonaktif').map(t => `<option value="${t.id}" ${String(u.assignedTeacherId || '') === String(t.id) ? 'selected' : ''}>${nusaEscapeText(t.nama)}</option>`).join('')}</select><button class="btn-mini" onclick="saveStudentTeacher('${u.id}')">Simpan</button></div>` : (staff.find(t => String(t.id) === String(u.assignedTeacherId))?.nama || (u.assignedTeacherId ? 'Guru' : 'Belum ditentukan'))}</td>
             <td>⭐ ${u.stars || 0}</td>
             <td>${doneCount}/20</td>
             <td>
@@ -1963,44 +1990,57 @@
       });
     }
 
+    function nusaEscapeText(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+
+    function saveStudentTeacher(studentId) {
+      const select = document.getElementById('assignTeacher_' + studentId);
+      if (!select) return;
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res || res.ok !== true) return alert((res && (res.message || res.msg)) || 'Penanggung jawab gagal diperbarui.');
+          alert(res.message || 'Guru penanggung jawab diperbarui.');
+          refreshDashboard();
+        })
+        .withFailureHandler(err => alert('Gagal menyimpan penanggung jawab: ' + ((err && err.message) || err)))
+        .assignStudentTeacher({studentId:studentId,assignedTeacherId:select.value});
+    }
+
     function addStudent() {
       const nama = document.getElementById('newSiswaNama').value.trim();
+      const username = document.getElementById('newSiswaUsername').value.trim();
       const pin = document.getElementById('newSiswaPin').value.trim();
-      if (!nama) return alert('Nama siswa wajib diisi!');
-      if (!/^\d{6}$/.test(pin)) return alert('PIN siswa wajib berupa 6 angka (contoh: 123456)!');
-
-      // Login anak pada DEV memakai username + PIN. Buat username otomatis
-      // karena formulir siswa tidak menyediakan kolom username.
-      const base = nama.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase().replace(/[^a-z0-9._-]+/g, '').replace(/^[._-]+|[._-]+$/g, '')
-        .slice(0, 24) || 'anak';
-      const username = (base + '_' + String(Date.now()).slice(-6)).slice(0, 40);
-
+      const assignedTeacherId = document.getElementById('newSiswaGuru').value;
+      if (!nama) return alert('Nama siswa wajib diisi.');
+      if (!/^[\p{L}\p{N}._-]{3,40}$/u.test(username)) return alert('Username harus 3–40 karakter: huruf, angka, titik, garis bawah, atau strip.');
+      if (!/^\d{6}$/.test(pin)) return alert('PIN siswa wajib berupa 6 angka (contoh: 123456).');
+      if (activeUser && activeUser.role === 'admin' && !assignedTeacherId) return alert('Pilih guru penanggung jawab untuk siswa ini.');
+      const payload = {
+        role: 'anak', nama, username,
+        usia: document.getElementById('newSiswaUsia').value,
+        avatar: document.getElementById('newSiswaAvatar').value,
+        pin
+      };
+      // Server enforces assignment; teacher IDs are accepted only from admin sessions.
+      if (activeUser && activeUser.role === 'admin') payload.assignedTeacherId = assignedTeacherId;
       google.script.run
         .withSuccessHandler(res => {
           if (!res || res.ok !== true) {
             const detail = res && (res.message || res.msg || res.error);
-            return alert('Akun anak gagal dibuat.\n\n' + (detail || 'Respons API DEV tidak valid.'));
+            return alert('Akun siswa gagal dibuat.\n\n' + (detail || 'Respons API DEV tidak valid.'));
           }
           document.getElementById('newSiswaNama').value = '';
+          document.getElementById('newSiswaUsername').value = '';
           document.getElementById('newSiswaPin').value = '123456';
-          alert('Akun anak berhasil dibuat.\n\nUsername login: ' + username + '\nPIN: ' + pin + '\n\nSimpan username dan PIN ini untuk login anak.');
+          alert('Akun siswa berhasil dibuat.\n\nUsername: ' + username + '\nPIN: ' + pin + '\n\nSimpan informasi login ini dengan aman.');
           refreshDashboard();
         })
         .withFailureHandler(err => {
           const detail = (err && err.message) || String(err || 'Kesalahan tidak diketahui.');
           alert('Gagal menghubungi API DEV.\n\n' + detail);
         })
-        .createAccount({
-          // Backend DEV menyimpan akun anak dengan role canonical 'anak'.
-          // Frontend akan menormalkannya menjadi 'siswa' saat menampilkan dashboard.
-          role: 'anak',
-          nama: nama,
-          username: username,
-          usia: document.getElementById('newSiswaUsia').value,
-          avatar: document.getElementById('newSiswaAvatar').value,
-          pin: pin
-        });
+        .createAccount(payload);
     }
 
     function addTeacher() {
