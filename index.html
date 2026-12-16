@@ -878,15 +878,17 @@
     .nusa-result-button { border:0; border-radius:16px; padding:14px 20px; width:100%; font:inherit; font-weight:800; color:white; background:#267653; box-shadow:0 4px 0 #174e36; cursor:pointer; }
     @keyframes nusaResultPop { from { opacity:0; transform:translateY(8px) scale(.96); } to { opacity:1; transform:translateY(0) scale(1); } }
   
-    /* Prevent login-screen flash while the saved DEV session is being restored. */
-    body.session-restoring .screen { visibility: hidden !important; }
-    body.session-restoring::before {
-      content: "Memeriksa sesi NUSA…";
-      position: fixed; inset: 0; z-index: 99999;
-      display: flex; align-items: center; justify-content: center;
-      padding: 24px; text-align: center;
-      background: #f4faf6; color: #245c43;
-      font: 700 1rem/1.5 system-ui, sans-serif;
+    /* Session validation must not hide the cached page; refresh data in the background. */
+    body.session-restoring::after {
+      content: "";
+      position: fixed; top: 0; left: 0; width: 0; height: 3px;
+      background: #2f8a62; z-index: 99999;
+      animation: nusaRestoreProgress 1.4s ease-in-out infinite;
+    }
+    @keyframes nusaRestoreProgress {
+      0% { width: 0; opacity: .75; }
+      75% { width: 72%; opacity: 1; }
+      100% { width: 92%; opacity: .2; }
     }
 </style>
 </head>
@@ -1573,13 +1575,29 @@
     window.onload = () => {
       document.getElementById('sidebarMascotLogo').innerHTML = MASCOT_SVGS.nusa;
       const savedUser = loadSavedSession();
-      if (savedUser && savedUser.token) {
+
+      // Paint the last known screen immediately; do not wait for network validation to show the UI.
+      if (savedUser && savedUser.token && ['siswa', 'anak', 'admin', 'guru'].includes(savedUser.role)) {
+        const cachedUser = nusaNormalizeUser(savedUser, savedUser.token);
+        currentUser = cachedUser;
+        if (cachedUser.role === 'siswa' || cachedUser.role === 'anak') {
+          enterAsStudent(cachedUser, true);
+        } else {
+          enterAsStaff(cachedUser, true); // show cached dashboard immediately; fetch report later
+        }
+
+        // Validate asynchronously while the cached screen remains visible.
         google.script.run.withSuccessHandler(res => {
           if (!res || !res.ok || !res.user) {
-            clearSavedSession(); loadStudentsForLogin(); return;
+            clearSavedSession();
+            currentUser = null;
+            loadStudentsForLogin();
+            return;
           }
-          const user = Object.assign({}, res.user, { token: savedUser.token });
-          if (user.role === 'siswa') {
+          const user = nusaNormalizeUser(Object.assign({}, res.user, { token: savedUser.token }), savedUser.token);
+          currentUser = user;
+          saveSession(user);
+          if (user.role === 'siswa' || user.role === 'anak') {
             enterAsStudent(user, true);
             google.script.run.withSuccessHandler(progress => {
               if (progress && progress.ok) {
@@ -1590,17 +1608,24 @@
                 document.getElementById('totalStars').textContent = user.stars;
                 renderMap();
               }
+            }).withFailureHandler(err => {
+              console.warn('[NUSA DEV] Progres akan diperbarui saat koneksi tersedia:', err);
             }).getStudentProgress();
           } else if (user.role === 'admin' || user.role === 'guru') {
-            enterAsStaff(user);
-          } else { clearSavedSession(); loadStudentsForLogin(); }
+            enterAsStaff(user, false); // confirmed session; refresh report data in background
+          } else {
+            clearSavedSession();
+            currentUser = null;
+            loadStudentsForLogin();
+          }
         }).withFailureHandler(err => {
-          console.error('[NUSA DEV] Gagal memulihkan sesi saat refresh:', err);
-          clearSavedSession();
-          loadStudentsForLogin();
+          // Network failure alone does not prove the saved session is invalid.
+          console.warn('[NUSA DEV] Validasi sesi tertunda; mempertahankan tampilan tersimpan:', err);
+          finishSessionRestore();
         }).restoreSession(savedUser.token);
       } else {
-        clearSavedSession(); loadStudentsForLogin();
+        clearSavedSession();
+        loadStudentsForLogin();
       }
     };
 
@@ -1822,7 +1847,9 @@
       }).withFailureHandler(err => { const errEl = document.getElementById('staffError'); errEl.textContent = (err && err.message) || 'Tidak dapat terhubung ke API DEV. Periksa URL deployment dan akses Web App.'; errEl.style.display = 'block'; }).loginStaff(u, p);
     }
 
-    function enterAsStaff(user) {
+    function enterAsStaff(user, skipDashboardRefresh) {
+      currentUser = user;
+      activeUser = user;
       saveSession(user);
       setSidebarMode('staff');
       searchKeyword = '';
@@ -1868,7 +1895,7 @@
 
       showScreen('dashboard');
       finishSessionRestore();
-      refreshDashboard();
+      if (!skipDashboardRefresh) refreshDashboard();
     }
 
     // FILTER USIA UNTUK RINGKASAN & LAPORAN DASHBOARD
