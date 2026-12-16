@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
   <title>Petualangan Belajar di TK Ceria Bersama NUSA</title>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -876,257 +876,114 @@
     .nusa-result-stat span { font-size:.82rem; font-weight:700; }
     .nusa-result-button { border:0; border-radius:16px; padding:14px 20px; width:100%; font:inherit; font-weight:800; color:white; background:#267653; box-shadow:0 4px 0 #174e36; cursor:pointer; }
     @keyframes nusaResultPop { from { opacity:0; transform:translateY(8px) scale(.96); } to { opacity:1; transform:translateY(0) scale(1); } }
-    /* Navigasi halaman: area konten tetap bisa digulir tanpa menggeser sidebar. */
-    .main-workspace { min-height: 0; overflow-y: auto; max-height: calc(100vh - 42px); }
-    @media (max-width: 760px) {
-      .main-workspace { max-height: none; overflow-y: visible; }
-    }
   
-    /* DEV mobile header fix: compact, no tall stacked header */
-    @media (max-width: 780px) {
-      .workspace-header {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 8px 10px;
-        margin: 0 0 14px;
-        padding: 0 0 12px;
-        border-bottom: 1px solid #E8E3D7;
-      }
-      .workspace-header > div:first-child {
-        min-width: 0;
-      }
-      .greeting-title {
-        font-size: clamp(1.05rem, 4.4vw, 1.3rem);
-        line-height: 1.15;
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        overflow: hidden;
-        overflow-wrap: anywhere;
-      }
-      .greeting-sub {
-        font-size: .76rem;
-        line-height: 1.3;
-        margin-top: 4px;
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        overflow: hidden;
-      }
-      .header-actions {
-        grid-column: 1 / -1;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        flex-wrap: nowrap;
-        min-width: 0;
-        width: 100%;
-      }
-      .search-pill-box {
-        flex: 1 1 auto;
-        min-width: 0;
-        width: auto;
-        height: 40px;
-        box-sizing: border-box;
-        padding: 7px 11px;
-        gap: 8px;
-        border-radius: 13px;
-      }
-      .search-pill-box input {
-        width: 100%;
-        min-width: 0;
-        padding: 2px 0;
-        opacity: 1;
-      }
-      .star-pill-top {
-        padding: 7px 9px;
-        font-size: .82rem;
-        border-radius: 12px;
-        white-space: nowrap;
-      }
-      .avatar-badge-top {
-        width: 38px;
-        height: 38px;
-        min-width: 38px;
-        font-size: 1.2rem;
-      }
-      .main-workspace {
-        padding: 12px 12px 88px;
-      }
-    }
-    @media (max-width: 390px) {
-      .workspace-header { gap: 7px; }
-      .greeting-title { font-size: 1rem; }
-      .greeting-sub { font-size: .71rem; }
-      .header-actions { gap: 4px; }
-      .search-pill-box { height: 36px; padding: 5px 9px; }
-      .avatar-badge-top { width: 34px; height: 34px; min-width: 34px; }
-    }
+/* NUSA DEV — STRUCTURAL VISUAL REDESIGN v2 (CSS only; DOM/JS unchanged) */
+:root{
+  --outer-sage:#e8f0ec;--frame-teal:#e8f0ec;--canvas-cream:#f5f8f6;--sidebar-bg:#143c32;
+  --card-white:#ffffff;--soft-blue:#247a62;--soft-blue-bg:#e1f3eb;--pastel-peach:#fff0e8;
+  --pastel-peach-pill:#e57c55;--pastel-yellow:#fff6d8;--pastel-yellow-pill:#d9a928;
+  --pastel-mint:#e1f5e9;--pastel-mint-pill:#3d9a68;--pastel-sky:#e5f1ff;--pastel-sky-pill:#4d8bd6;
+  --text-charcoal:#19382f;--text-muted:#6d827b;
+  --clay-shadow:0 8px 24px rgba(20,60,50,.07);--clay-btn-shadow:0 3px 0 rgba(20,60,50,.12);
+}
+html,body{background:#edf3ef;color:#19382f;font-family:'Plus Jakarta Sans',sans-serif}
+.tablet-shell{max-width:1500px;min-height:100vh;margin:0 auto;border:0;border-radius:0;background:#f7faf8;box-shadow:none;overflow:hidden}
+.left-sidebar{width:238px;background:linear-gradient(180deg,#143c32 0%,#0f3028 100%);border-right:0;padding:24px 16px;color:#fff}
+.sidebar-logo-box{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);box-shadow:none;border-radius:20px;padding:18px 12px;margin-bottom:26px}
+.sidebar-logo-title{color:#fff;font-size:1.05rem;letter-spacing:.2px}
+.sidebar-menu{gap:8px}
+.snav-btn{background:transparent;border:1px solid transparent;color:#d4e5de;box-shadow:none;border-radius:14px;min-height:48px;padding:12px 13px;font-size:.88rem}
+.snav-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+.snav-btn.active{background:#d8f5e7;color:#15513f;border-color:#d8f5e7;box-shadow:0 8px 18px rgba(0,0,0,.12);font-weight:800}
+.snav-icon{background:rgba(255,255,255,.11);border-radius:10px}
+.snav-btn.active .snav-icon{background:#b5e8d0}
+.snav-btn.snav-sound{background:rgba(255,211,112,.13);color:#ffe6a6;border-color:rgba(255,211,112,.18)}
+.snav-btn.snav-logout{background:rgba(255,255,255,.07);color:#ffd5cc;border-color:rgba(255,255,255,.08)}
+.main-workspace{padding:30px clamp(20px,3vw,48px) 48px;max-height:100vh;background:#f7faf8}
+.workspace-header{padding:0 0 20px;border-bottom:1px solid #e3ece7;margin-bottom:26px;align-items:center}
+.greeting-title{font-size:clamp(1.65rem,2.4vw,2.15rem);letter-spacing:-.7px;color:#173d32}
+.greeting-sub{font-size:.9rem;color:#758981;font-weight:600}
+.search-pill-box{background:#fff;border:1px solid #dfe9e3;border-radius:14px;box-shadow:none;min-width:240px;padding:10px 14px}
+.star-pill-top{background:#fff5d8;border:1px solid #f0dfa5;border-radius:14px;box-shadow:none}
+.avatar-badge-top{border:2px solid #fff;background:#dff2e8;box-shadow:0 3px 12px rgba(20,60,50,.1)}
+.clay-section-card{background:#fff;border:1px solid #e2ebe5;border-radius:20px;padding:24px;box-shadow:0 8px 26px rgba(25,56,47,.045);margin-bottom:22px}
+.section-title{font-size:1.32rem;letter-spacing:-.25px;color:#1b4437}
+.section-header-row{margin-bottom:20px}
+.clay-pill{border:1px solid #dce8e1;background:#f4f8f5;color:#60766d;border-radius:999px;padding:8px 16px}
+.clay-pill.active{background:#1d755b;border-color:#1d755b;color:#fff}
+.pastel-student-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
+.pastel-student-card{border:1px solid rgba(26,76,58,.09);border-radius:20px;padding:22px 16px;box-shadow:0 7px 20px rgba(25,56,47,.06);transition:transform .18s,box-shadow .18s}
+.pastel-student-card:hover{transform:translateY(-5px);box-shadow:0 14px 26px rgba(25,56,47,.11)}
+.avatar-medallion{width:84px;height:84px;border-width:3px;box-shadow:0 5px 16px rgba(20,60,50,.09)}
+.pcard-name{font-size:1.3rem}
+.dash-top-split{grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:22px}
+.dash-bottom-split{gap:22px}
+.donut-card{border:1px solid #cfe4d9;border-radius:20px;box-shadow:none;background:linear-gradient(140deg,#e2f5eb,#edf8f2)}
+.donut-ring{box-shadow:none;background:conic-gradient(#247a62 var(--pct,76%),#cfe4d9 0)}
+.donut-hole{background:#e8f6ef;color:#1b604a}
+.attention-row{background:#f7faf8;border:1px solid #e4ece7;border-radius:14px;padding:12px 14px}
+.tactile-input{border:1px solid #d6e4dc;border-radius:12px;background:#fbfdfc;padding:12px 13px;outline:none;transition:border .15s,box-shadow .15s}
+.tactile-input:focus{border-color:#32896b;box-shadow:0 0 0 3px rgba(50,137,107,.12)}
+.tactile-btn-primary{border:0;border-radius:12px;background:#1d755b;color:white;box-shadow:0 4px 0 #12513d;font-weight:800}
+.journey-summary-card{background:linear-gradient(115deg,#174c3c 0%,#23795c 58%,#58a67b 100%);border:0;border-radius:24px;padding:26px 28px;color:#fff;box-shadow:0 12px 30px rgba(24,91,65,.17);margin-bottom:26px;position:relative;overflow:hidden}
+.journey-summary-card:after{content:'✦';position:absolute;right:26px;top:-25px;font-size:125px;line-height:1;color:rgba(255,255,255,.09);pointer-events:none}
+.journey-summary-card .section-title{color:#fff;font-size:clamp(1.3rem,2vw,1.75rem)}
+.journey-summary-card #mapProgressText{color:#d9f2e4!important;margin-top:8px!important}
+.journey-summary-card #mapProgressPercent{color:#fff!important;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:9px 14px;z-index:1}
+.journey-track{background:rgba(255,255,255,.2);height:12px;border-radius:999px;padding:0;margin-top:20px;position:relative;z-index:1}
+.journey-fill{background:linear-gradient(90deg,#ffe28a,#fff4c4);border-radius:999px;box-shadow:0 0 12px rgba(255,226,138,.25)}
+.adventure-grid-20{grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:18px}
+.pos-card{min-height:116px;background:#fff;border:1px solid #e0ebe4;border-radius:20px;padding:18px;gap:15px;box-shadow:0 7px 20px rgba(20,60,50,.055);align-items:center;transition:transform .18s,box-shadow .18s,border-color .18s}
+.pos-card:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(20,60,50,.11);border-color:#9ccfba}
+.pos-card.done{background:#f0faf3;border-color:#9bd3ae}
+.pos-card.next-target{background:#fff8e7;border:2px solid #e8c86b;animation:softPulse 2.4s infinite}
+.pos-icon-tile{width:70px;height:70px;border:0;border-radius:18px;background:#e8f3ed;font-size:2.15rem;box-shadow:inset 0 -3px 0 rgba(20,60,50,.05)}
+.pos-card.done .pos-icon-tile{background:#d9f1df}.pos-card.next-target .pos-icon-tile{background:#ffedbd}
+.guide-speech-card,.voice-bar{border:1px solid #dfe9e3;border-radius:18px;box-shadow:0 5px 18px rgba(20,60,50,.04);background:#fff}
+.game-progress-bg{background:#e3ece6;border-radius:999px;height:12px;padding:0;overflow:hidden}
+.game-progress-fill{background:linear-gradient(90deg,#248363,#8bce8e);border-radius:999px}
+/* Make each screen feel like a purpose-built app page rather than a stack of old panels. */
+#screenLogin .clay-section-card{border-radius:24px;box-shadow:0 18px 50px rgba(20,60,50,.1);padding:28px!important}
+#screenDashboard .clay-section-card[style*="padding:14px"]{background:#eef7f1;border-color:#d6e9dc}
+#screenMap{max-width:1200px;margin:0 auto}
+#screenGame{max-width:980px;margin:0 auto}
+button,.snav-btn,.clay-pill,.pos-card,.pastel-student-card{outline-offset:3px}
+button:focus-visible,.snav-btn:focus-visible,.clay-pill:focus-visible,.pos-card:focus-visible{outline:3px solid #e2b94f}
+@media(max-width:780px){
+ .tablet-shell{border:0;min-height:100dvh;background:#f7faf8}
+ .left-sidebar{background:#143c32;border-top:0;box-shadow:0 -8px 22px rgba(9,42,32,.16);padding:7px 8px calc(7px + env(safe-area-inset-bottom));}
+ .sidebar-menu{gap:4px}
+ .snav-btn{color:#d4e5de;min-height:54px;border-radius:12px;font-size:.68rem;padding:5px 3px}
+ .snav-btn.active{background:#d8f5e7;color:#15513f}
+ .snav-icon{width:25px;height:25px}
+ .main-workspace{padding:18px 14px calc(100px + env(safe-area-inset-bottom));background:#f7faf8}
+ .workspace-header{gap:12px;padding-bottom:16px;margin-bottom:18px}
+ .greeting-title{font-size:1.45rem}
+ .greeting-sub{font-size:.79rem;line-height:1.5}
+ .header-actions{gap:7px;flex-wrap:wrap}
+ .search-pill-box{min-width:0;flex:1 1 100%;order:3}
+ .star-pill-top{padding:7px 10px;font-size:.85rem}
+ .avatar-badge-top{width:42px;height:42px;font-size:1.35rem}
+ .clay-section-card{padding:17px;border-radius:18px;margin-bottom:16px}
+ .dash-top-split,.dash-bottom-split{grid-template-columns:minmax(0,1fr);gap:15px}
+ .pastel-student-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .pastel-student-card{padding:16px 9px;border-radius:17px}
+ .avatar-medallion{width:65px;height:65px;font-size:2.3rem}
+ .pcard-name{font-size:1.08rem}
+ .journey-summary-card{padding:22px 18px;border-radius:20px;margin-bottom:18px}
+ .journey-summary-card:after{right:8px;font-size:88px}
+ .journey-track{margin-top:16px}
+ .adventure-grid-20{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .pos-card{min-height:0;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:13px;border-radius:17px}
+ .pos-icon-tile{width:52px;height:52px;border-radius:15px;font-size:1.7rem}
+ .pos-card .trail-title{font-size:1rem}
+ .pos-card p{font-size:.78rem;line-height:1.4}
+ .section-header-row{align-items:flex-start}
+}
+@media(max-width:390px){.adventure-grid-20{grid-template-columns:1fr}.pos-card{flex-direction:row;align-items:center}.pastel-student-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:781px) and (max-width:1050px){.left-sidebar{width:205px}.main-workspace{padding:24px 22px}.dash-top-split{grid-template-columns:1fr}.adventure-grid-20{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-  
-
-    /* NUSA DEV — responsive layout system for phone, tablet, laptop and desktop */
-    *, *::before, *::after { box-sizing: border-box; }
-    html { width: 100%; min-width: 0; }
-    body { width: 100%; min-width: 0; margin: 0; }
-    img, video, canvas, svg { max-width: 100%; }
-    input, select, textarea, button { max-width: 100%; }
-    .tablet-shell { width: min(100% - 24px, 1180px); }
-    .main-workspace { min-width: 0; }
-    .workspace-header > div:first-child { min-width: 0; }
-    .greeting-title, .greeting-sub { overflow-wrap: anywhere; }
-    .header-actions { min-width: 0; flex-wrap: wrap; }
-    .search-pill-box { min-width: 0; }
-    .search-pill-box input { min-width: 0; }
-    .clay-section-card, .dash-top-split > *, .dash-bottom-split > * { min-width: 0; }
-    .dash-top-split, .dash-bottom-split { align-items: start; }
-    .match-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    table { max-width: 100%; }
-    .table-wrap, .table-responsive, .report-table-wrap { max-width: 100%; overflow-x: auto; }
-
-    /* Medium screens: compact sidebar and fluid content */
-    @media (min-width: 781px) and (max-width: 1050px) {
-      .tablet-shell {
-        width: calc(100% - 20px);
-        margin: 10px;
-        border-width: 6px;
-        border-radius: 26px;
-      }
-      .left-sidebar { width: 160px; padding: 16px 10px; }
-      .main-workspace { padding: clamp(16px, 2.2vw, 24px); }
-      .workspace-header { gap: 12px; align-items: flex-start; }
-      .greeting-title { font-size: clamp(1.2rem, 2.5vw, 1.55rem); }
-      .greeting-sub { font-size: .86rem; }
-      .header-actions { gap: 8px; }
-      .search-pill-box { min-width: 150px; padding: 8px 10px; }
-      .dash-top-split, .dash-bottom-split { grid-template-columns: minmax(0, 1fr); }
-    }
-
-    /* Phones and narrow tablets: full-width content, bottom navigation */
-    @media (max-width: 780px) {
-      .tablet-shell {
-        width: 100%;
-        min-height: 100dvh;
-        margin: 0;
-        border-width: 0;
-        border-radius: 0;
-      }
-      .main-workspace {
-        width: 100%;
-        min-width: 0;
-        padding: clamp(12px, 3.5vw, 20px) clamp(10px, 3vw, 16px) calc(88px + env(safe-area-inset-bottom));
-      }
-      .workspace-header {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        align-items: start;
-        gap: 10px;
-        margin-bottom: 16px;
-        padding-bottom: 12px;
-        border-bottom: 1px solid #E8E3D7;
-      }
-      .greeting-title {
-        font-size: clamp(1.05rem, 4.2vw, 1.45rem);
-        line-height: 1.18;
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        overflow: hidden;
-      }
-      .greeting-sub {
-        font-size: clamp(.72rem, 2.8vw, .86rem);
-        line-height: 1.35;
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        overflow: hidden;
-      }
-      .header-actions {
-        width: 100%;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto auto;
-        align-items: center;
-        gap: 7px;
-      }
-      .search-pill-box {
-        width: 100%;
-        min-width: 0;
-        height: 40px;
-        padding: 7px 10px;
-        gap: 7px;
-        border-radius: 13px;
-      }
-      .search-pill-box input {
-        width: 100%;
-        min-width: 0;
-        font-size: 16px;
-      }
-      .star-pill-top {
-        padding: 7px 9px;
-        font-size: .82rem;
-        white-space: nowrap;
-      }
-      .avatar-badge-top {
-        width: 38px;
-        height: 38px;
-        min-width: 38px;
-        font-size: 1.15rem;
-      }
-      .left-sidebar {
-        width: 100%;
-        padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
-      }
-      .sidebar-menu { min-width: 0; width: 100%; gap: 5px; }
-      .snav-btn {
-        min-width: 0;
-        min-height: 50px;
-        flex: 1 1 0;
-        overflow-wrap: anywhere;
-        line-height: 1.1;
-      }
-      .snav-icon { width: 23px; height: 23px; }
-      .dash-top-split, .dash-bottom-split { grid-template-columns: minmax(0, 1fr); }
-      .pastel-student-grid { grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr)); }
-      .match-columns { grid-template-columns: minmax(0, 1fr); }
-      .nusa-result-stats { flex-wrap: wrap; }
-      .nusa-result-stat { min-width: 90px; }
-    }
-
-    /* Small phones */
-    @media (max-width: 420px) {
-      .main-workspace { padding-left: 10px; padding-right: 10px; }
-      .workspace-header { gap: 8px; }
-      .greeting-title { font-size: clamp(1rem, 4.4vw, 1.15rem); }
-      .greeting-sub { font-size: .73rem; }
-      .header-actions { gap: 5px; }
-      .search-pill-box { height: 38px; padding: 6px 8px; }
-      .search-pill-box input { font-size: 16px; }
-      .star-pill-top { padding: 6px 7px; font-size: .76rem; }
-      .avatar-badge-top { width: 34px; height: 34px; min-width: 34px; }
-      .snav-btn { font-size: .68rem; padding: 5px 2px; }
-      .snav-icon { width: 21px; height: 21px; font-size: .9rem; }
-      .clay-section-card { padding: 14px; }
-      .key-btn { height: 48px; }
-    }
-
-    /* Very narrow screens: keep the header and navigation from forcing horizontal scroll */
-    @media (max-width: 340px) {
-      .header-actions { grid-template-columns: minmax(0, 1fr) auto; }
-      .avatar-badge-top { display: none; }
-      .greeting-title { font-size: 1rem; }
-      .snav-btn { font-size: .62rem; }
-      .left-sidebar { padding-left: 4px; padding-right: 4px; }
-    }
-
-    /* Landscape phones: preserve useful viewport space */
-    @media (max-width: 780px) and (orientation: landscape) {
-      .workspace-header { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-      .header-actions { width: auto; grid-template-columns: minmax(100px, 1fr) auto auto; }
-      .left-sidebar { position: sticky; }
-    }
-
-</style>
+  </style>
 </head>
 <body>
 
@@ -1173,15 +1030,15 @@
 
         <!-- MENU SAAT GURU / ADMIN LOGIN -->
         <div class="sidebar-menu" id="snavStaff" style="display:none;">
-          <button class="snav-btn active" onclick="showStaffPage('Home', this)">
+          <button class="snav-btn active" onclick="scrollToDash('dashOverviewAnchor')">
             <span class="snav-icon">🏠</span>
             <span>Beranda</span>
           </button>
-          <button class="snav-btn" onclick="showStaffPage('Add', this)">
+          <button class="snav-btn" onclick="scrollToDash('dashAddAnchor')">
             <span class="snav-icon">➕</span>
             <span>Tambah Akun</span>
           </button>
-          <button class="snav-btn" onclick="showStaffPage('Reports', this)">
+          <button class="snav-btn" onclick="scrollToDash('dashTableAnchor')">
             <span class="snav-icon">📊</span>
             <span>Laporan PIN</span>
           </button>
@@ -1253,7 +1110,7 @@
       </div>
 
       <!-- ================= SCREEN 2: DASHBOARD GURU & ADMIN ================= -->
-      <div id="screenStaffHome" class="screen">
+      <div id="screenDashboard" class="screen">
         <!-- FILTER USIA GLOBAL UNTUK RINGKASAN & LAPORAN -->
         <div class="clay-section-card" style="padding:14px 20px; margin-bottom:18px;">
           <div class="section-header-row" style="margin-bottom:0;">
@@ -1306,12 +1163,7 @@
             <div id="dashAttentionList"></div>
           </div>
 
-        </div><!-- /dash-bottom-split -->
-      </div><!-- /screenStaffHome -->
-
-      <!-- HALAMAN TERPISAH: TAMBAH AKUN -->
-      <div id="screenStaffAdd" class="screen">
-          <div class="clay-section-card" style="margin-bottom:18px;" id="dashAddAnchor">
+          <div class="clay-section-card" style="margin-bottom:0;" id="dashAddAnchor">
             <h3 class="section-title" style="margin-bottom:4px;">➕ Tambah Akun Siswa</h3>
             <p style="margin:0 0 12px; font-size:0.84rem; color:var(--text-muted); font-weight:600;">Isi username sendiri. Siswa masuk menggunakan username dan PIN.</p>
             <div class="form-grid-compact">
@@ -1382,24 +1234,6 @@
           </div>
         </div>
 
-      </div><!-- /screenStaffAdd -->
-
-      <!-- HALAMAN TERPISAH: LAPORAN -->
-      <div id="screenStaffReports" class="screen">
-        <div class="clay-section-card" style="padding:14px 20px; margin-bottom:18px;">
-          <div class="section-header-row" style="margin-bottom:0;">
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span style="font-size:1.2rem;">🎯</span>
-              <span class="section-title" style="font-size:1.08rem;">Filter Laporan Berdasarkan Usia</span>
-            </div>
-            <div class="age-filter-row">
-              <button class="clay-pill dash-age-pill active" data-age="all" onclick="setDashAgeFilter('all')">Semua Usia</button>
-              <button class="clay-pill dash-age-pill" data-age="4" onclick="setDashAgeFilter('4')">Usia 4 Th</button>
-              <button class="clay-pill dash-age-pill" data-age="5" onclick="setDashAgeFilter('5')">Usia 5 Th</button>
-              <button class="clay-pill dash-age-pill" data-age="6" onclick="setDashAgeFilter('6')">Usia 6 Th</button>
-            </div>
-          </div>
-        </div>
         <!-- TABEL LAPORAN BINTANG & PIN SISWA -->
         <div class="clay-section-card" id="dashTableAnchor">
           <div class="section-header-row">
@@ -1438,7 +1272,7 @@
             <tbody id="staffTableBody"></tbody>
           </table>
         </div>
-      </div><!-- /screenStaffReports -->
+      </div>
 
       <!-- ================= SCREEN 3: PETA PETUALANGAN SISWA (20 PULAU) ================= -->
       <div id="screenMap" class="screen">
@@ -1872,19 +1706,9 @@
       else if (currentUser.role === 'siswa') handleBackToMap();
     }
 
-    function showStaffPage(page, clickedButton) {
-      if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'guru')) return;
-      const screenIds = ['screenStaffHome', 'screenStaffAdd', 'screenStaffReports'];
-      screenIds.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.remove('active');
-      });
-      const target = document.getElementById('screenStaff' + page);
-      if (target) target.classList.add('active');
-      document.querySelectorAll('#snavStaff .snav-btn').forEach(btn => btn.classList.remove('active'));
-      if (clickedButton) clickedButton.classList.add('active');
-      const workspace = document.querySelector('.main-workspace');
-      if (workspace) workspace.scrollTop = 0;
+    function scrollToDash(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
     }
 
     function handleGlobalSearch(val) {
@@ -2127,7 +1951,7 @@
       document.getElementById('adminOnlyStaffBox').style.display = isAdmin ? 'block' : 'none';
       document.getElementById('adminTeacherListBox').style.display = isAdmin ? 'block' : 'none';
 
-      showStaffPage('Home', document.querySelector('#snavStaff .snav-btn'));
+      showScreen('dashboard');
       refreshDashboard();
     }
 
