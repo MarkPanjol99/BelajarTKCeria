@@ -877,9 +877,20 @@
     .nusa-result-stat span { font-size:.82rem; font-weight:700; }
     .nusa-result-button { border:0; border-radius:16px; padding:14px 20px; width:100%; font:inherit; font-weight:800; color:white; background:#267653; box-shadow:0 4px 0 #174e36; cursor:pointer; }
     @keyframes nusaResultPop { from { opacity:0; transform:translateY(8px) scale(.96); } to { opacity:1; transform:translateY(0) scale(1); } }
-  </style>
+  
+    /* Prevent login-screen flash while the saved DEV session is being restored. */
+    body.session-restoring .screen { visibility: hidden !important; }
+    body.session-restoring::before {
+      content: "Memeriksa sesi NUSA…";
+      position: fixed; inset: 0; z-index: 99999;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px; text-align: center;
+      background: #f4faf6; color: #245c43;
+      font: 700 1rem/1.5 system-ui, sans-serif;
+    }
+</style>
 </head>
-<body>
+<body class="session-restoring">
 
   <div class="tablet-shell">
     <!-- ================= LEFT SIDEBAR ================= -->
@@ -1583,6 +1594,10 @@
           } else if (user.role === 'admin' || user.role === 'guru') {
             enterAsStaff(user);
           } else { clearSavedSession(); loadStudentsForLogin(); }
+        }).withFailureHandler(err => {
+          console.error('[NUSA DEV] Gagal memulihkan sesi saat refresh:', err);
+          clearSavedSession();
+          loadStudentsForLogin();
         }).restoreSession(savedUser.token);
       } else {
         clearSavedSession(); loadStudentsForLogin();
@@ -1616,11 +1631,16 @@
       }
     }
 
+    function finishSessionRestore() {
+      document.body.classList.remove('session-restoring');
+    }
+
     function loadStudentsForLogin() {
       cachedStudents = [];
       const oldGrid = document.getElementById('studentGrid');
       if (oldGrid) oldGrid.innerHTML = '';
       showScreen('login');
+      finishSessionRestore();
     }
 
     function submitChildLogin() {
@@ -1779,6 +1799,7 @@
 
       renderMap();
       showScreen('map');
+      finishSessionRestore();
       if (!isSilentRestore) {
         speak(`Selamat datang ${user.nama} di Petualangan Belajar di TK Ceria Bersama NUSA!`, null, 'nusa');
       }
@@ -1846,6 +1867,7 @@
       document.getElementById('adminTeacherListBox').style.display = isAdmin ? 'block' : 'none';
 
       showScreen('dashboard');
+      finishSessionRestore();
       refreshDashboard();
     }
 
