@@ -1,9 +1,9 @@
-<!-- NUSA Dunia Belajar PAUD: mobile-first DEV candidate. Not deployed. Existing JS/backend preserved. -->
+<!-- NUSA DEV index candidate: API fetch diagnostics + no-cache request options. DEV-only; not deployed. -->
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
   <title>Petualangan Belajar di TK Ceria Bersama NUSA</title>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -261,7 +261,6 @@
 
     .screen {
       display: none;
-      animation: fadeSoft 0.25s ease;
     }
     .screen.active { display: block; }
 
@@ -805,114 +804,64 @@
     .key-btn.key-del { background: var(--pastel-yellow); color: #7C5C14; font-size: 1rem; }
     .key-btn.key-go { background: var(--pastel-mint-pill); color: #FFF; font-size: 1.15rem; }
 
-    /* MOBILE-FIRST LAYOUT: phone defaults; wider layouts are enhanced below. */
-    html, body {
-      width:100%; max-width:100%; min-width:320px; min-height:100%; height:auto;
-      overflow-x:hidden; overflow-y:auto; background:var(--canvas-cream);
-    }
-    .tablet-shell {
-      width:100%; max-width:none; min-height:100vh; min-height:100svh; height:auto;
-      margin:0; border:0; border-radius:0; box-shadow:none; overflow:clip;
-      display:flex; flex-direction:column-reverse; position:relative;
-    }
-    .left-sidebar {
-      order:0; width:100%; flex:0 0 auto; min-width:0; padding:6px 8px calc(6px + env(safe-area-inset-bottom));
-      display:flex; flex-direction:row; justify-content:stretch; position:sticky; bottom:0;
-      border-right:0; border-top:1px solid #E3DFD2; background:rgba(239,236,226,.97);
-      z-index:100; box-shadow:0 -5px 18px rgba(55,65,71,.08); backdrop-filter:blur(12px);
-    }
-    .sidebar-logo-box { display:none; }
-    .sidebar-menu { width:100%; min-width:0; display:flex; flex:1; flex-direction:row; align-items:stretch; justify-content:space-around; gap:4px; }
-    .snav-btn {
-      flex:1 1 0; min-width:0; min-height:54px; padding:5px 2px; border-radius:13px;
-      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
-      text-align:center; font-size:.68rem; line-height:1.15; overflow-wrap:anywhere;
-    }
-    .snav-icon { width:23px; height:23px; border-radius:7px; font-size:.9rem; }
-    .snav-btn.snav-logout { margin-top:0; }
-    .main-workspace {
-      order:1; width:100%; min-width:0; max-width:100%; flex:1 0 auto; height:auto; min-height:0; max-height:none;
-      padding:12px 12px calc(22px + env(safe-area-inset-bottom)); overflow:visible; position:relative;
-    }
-    .workspace-header { display:flex; flex-direction:column; align-items:stretch; gap:10px; margin-bottom:16px; }
-    .greeting-title { font-size:1.38rem; line-height:1.18; }
-    .greeting-sub { font-size:.8rem; line-height:1.45; }
-    .header-actions { width:100%; min-width:0; display:flex; flex-wrap:wrap; gap:8px; }
-    .search-pill-box { flex:1 1 160px; min-width:0; max-width:100%; padding:8px 11px; }
-    .star-pill-top { padding:7px 10px; font-size:.9rem; }
-    .avatar-badge-top { width:42px; height:42px; font-size:1.35rem; }
-    .clay-section-card { padding:15px 14px; margin-bottom:14px; border-radius:20px; }
-    .section-header-row { align-items:flex-start; gap:8px; margin-bottom:12px; }
-    .section-title { font-size:1.15rem; }
-    .dash-top-split, .dash-bottom-split { grid-template-columns:minmax(0,1fr); gap:12px; margin-bottom:14px; }
-    .pastel-student-grid, .options-grid, .form-grid-compact { grid-template-columns:minmax(0,1fr); gap:10px; }
-    .puzzle-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-    .keypad-grid { width:100%; max-width:310px; gap:8px; }
-    .key-btn { height:54px; }
-    img, video, canvas, svg { max-width:100%; }
-    input, select, textarea, button { max-width:100%; }
-    input, select, textarea { font-size:16px; }
-    .modal-overlay { padding:12px; overflow-y:auto; align-items:flex-start; }
-    .pin-card { width:100%; max-width:440px; margin:12px auto; }
-    table { width:100%; }
-    /* Tables remain usable on narrow screens without forcing the page wider. */
-    .table-wrap, .table-responsive, .data-table-wrap { max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
-
-    @media (min-width: 600px) {
-      .main-workspace { padding:18px 20px calc(24px + env(safe-area-inset-bottom)); }
-      .workspace-header { flex-direction:row; align-items:center; justify-content:space-between; }
-      .header-actions { width:auto; flex-wrap:nowrap; }
-      .greeting-title { font-size:1.55rem; }
-      .pastel-student-grid, .options-grid, .form-grid-compact { grid-template-columns:repeat(2,minmax(0,1fr)); }
-      .dash-top-split, .dash-bottom-split { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); }
-    }
-
-    @media (min-width: 1025px) {
-      html, body { background:linear-gradient(145deg,#D5E3DC 0%,#B7CEC3 100%); }
+    @media (max-width: 780px) {
+      html, body {
+        height: auto;
+        min-height: 100%;
+        overflow-y: auto;
+        overflow-x: clip;
+        -webkit-overflow-scrolling: touch;
+      }
       .tablet-shell {
-        width:calc(100% - 24px); max-width:1180px; min-height:calc(100vh - 24px); min-height:calc(100svh - 24px);
-        margin:12px auto; border:9px solid var(--frame-teal); border-radius:34px;
-        box-shadow:0 20px 45px rgba(38,56,50,.22),inset 0 0 0 3px #E6E2D5;
-        flex-direction:row; overflow:hidden;
+        flex-direction: column-reverse;
+        margin: 0;
+        min-height: 100vh;
+        height: auto;
+        overflow: visible;
+        border-radius: 0;
+        border-width: 5px;
       }
       .left-sidebar {
-        order:0; width:185px; flex:0 0 185px; padding:20px 14px; display:flex; flex-direction:column;
-        justify-content:space-between; position:relative; bottom:auto; border-top:0; border-right:2px solid #E3DFD2;
-        box-shadow:none; backdrop-filter:none; background:var(--sidebar-bg);
+        width: 100%;
+        flex-direction: row;
+        padding: 8px 10px;
+        border-right: none;
+        border-top: 2px solid #E3DFD2;
+        position: sticky;
+        bottom: 0;
+        flex-shrink: 0;
+        z-index: 50;
       }
-      .sidebar-logo-box { display:block; }
-      .sidebar-menu { width:auto; flex:1; flex-direction:column; justify-content:flex-start; align-items:stretch; gap:10px; }
-      .snav-btn { flex:0 0 auto; min-height:48px; padding:10px 14px; border-radius:16px; flex-direction:row; justify-content:flex-start; gap:10px; text-align:left; font-size:.92rem; }
-      .snav-icon { width:26px; height:26px; border-radius:8px; font-size:1rem; }
-      .snav-btn.snav-logout { margin-top:12px; }
-      .main-workspace { order:1; flex:1; min-width:0; padding:24px 26px 40px; height:auto; max-height:calc(100vh - 42px); max-height:calc(100svh - 42px); overflow-y:auto; }
-      .workspace-header { flex-direction:row; align-items:center; gap:16px; margin-bottom:22px; }
-      .greeting-title { font-size:1.7rem; }
-      .greeting-sub { font-size:.96rem; }
-      .header-actions { width:auto; gap:12px; }
-      .search-pill-box { flex:0 1 auto; min-width:220px; padding:8px 16px; }
-      .star-pill-top { padding:8px 16px; font-size:1rem; }
-      .avatar-badge-top { width:52px; height:52px; font-size:1.7rem; }
-      .clay-section-card { padding:20px 22px; border-radius:26px; margin-bottom:20px; }
-      .section-header-row { align-items:center; margin-bottom:16px; }
-      .section-title { font-size:1.25rem; }
-      .dash-top-split { grid-template-columns:minmax(0,2.1fr) minmax(0,1fr); gap:18px; margin-bottom:20px; }
-      .dash-bottom-split { grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
-      .pastel-student-grid, .options-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
-      .form-grid-compact { grid-template-columns:repeat(2,minmax(0,1fr)); }
-      .modal-overlay { align-items:center; }
+      .sidebar-logo-box { display: none; }
+      .sidebar-menu {
+        flex-direction: row;
+        justify-content: space-around;
+        gap: 6px;
+      }
+      .snav-btn {
+        flex-direction: column;
+        justify-content: center;
+        padding: 6px 4px;
+        font-size: 0.74rem;
+        gap: 3px;
+        min-height: 52px;
+      }
+      .snav-btn.snav-logout { margin-top: 0; }
+      .main-workspace {
+        flex: 0 0 auto;
+        height: auto;
+        min-height: 0;
+        max-height: none;
+        overflow: visible;
+        padding: 18px 14px 90px;
+        overscroll-behavior: auto;
+        touch-action: pan-y;
+      }
+      .dash-top-split, .dash-bottom-split {
+        grid-template-columns: 1fr;
+      }
     }
 
-    @media (min-width: 1100px) {
-      .main-workspace { padding-left:30px; padding-right:30px; }
-    }
-
-    @media (max-width: 360px) {
-      .main-workspace { padding-left:9px; padding-right:9px; }
-      .snav-btn { font-size:.62rem; }
-      .greeting-title { font-size:1.25rem; }
-      .puzzle-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    }
     /* DEV completion result: clear result card instead of browser alert */
     .nusa-result-backdrop { display:none; position:fixed; inset:0; z-index:9999; background:rgba(18,35,48,.58); align-items:center; justify-content:center; padding:18px; }
     .nusa-result-backdrop.active { display:flex; }
@@ -927,7 +876,10 @@
     .nusa-result-stat span { font-size:.82rem; font-weight:700; }
     .nusa-result-button { border:0; border-radius:16px; padding:14px 20px; width:100%; font:inherit; font-weight:800; color:white; background:#267653; box-shadow:0 4px 0 #174e36; cursor:pointer; }
     @keyframes nusaResultPop { from { opacity:0; transform:translateY(8px) scale(.96); } to { opacity:1; transform:translateY(0) scale(1); } }
-  </style>
+75% { width: 72%; opacity: 1; }
+      100% { width: 92%; opacity: .2; }
+    }
+</style>
 </head>
 <body>
 
@@ -1609,16 +1561,33 @@
     // =========================================================================
     // INIT & RESTORE SESSION
     // =========================================================================
-    window.onload = () => {
+    // Start as soon as HTML is parsed; window.onload waits for fonts/images and made refresh feel slow.
+    document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('sidebarMascotLogo').innerHTML = MASCOT_SVGS.nusa;
       const savedUser = loadSavedSession();
-      if (savedUser && savedUser.token) {
+
+      // FAST RESTORE: paint the last known screen immediately; never blank the UI while network validation runs.
+      if (savedUser && savedUser.token && ['siswa', 'anak', 'admin', 'guru'].includes(savedUser.role)) {
+        const cachedUser = nusaNormalizeUser(savedUser, savedUser.token);
+        currentUser = cachedUser;
+        if (cachedUser.role === 'siswa' || cachedUser.role === 'anak') {
+          enterAsStudent(cachedUser, true);
+        } else {
+          enterAsStaff(cachedUser, true); // show cached dashboard immediately; fetch report later
+        }
+
+        // Validate asynchronously while the cached screen remains visible.
         google.script.run.withSuccessHandler(res => {
           if (!res || !res.ok || !res.user) {
-            clearSavedSession(); loadStudentsForLogin(); return;
+            clearSavedSession();
+            currentUser = null;
+            loadStudentsForLogin();
+            return;
           }
-          const user = Object.assign({}, res.user, { token: savedUser.token });
-          if (user.role === 'siswa') {
+          const user = nusaNormalizeUser(Object.assign({}, res.user, { token: savedUser.token }), savedUser.token);
+          currentUser = user;
+          saveSession(user);
+          if (user.role === 'siswa' || user.role === 'anak') {
             enterAsStudent(user, true);
             google.script.run.withSuccessHandler(progress => {
               if (progress && progress.ok) {
@@ -1629,15 +1598,26 @@
                 document.getElementById('totalStars').textContent = user.stars;
                 renderMap();
               }
+            }).withFailureHandler(err => {
+              console.warn('[NUSA DEV] Progres akan diperbarui saat koneksi tersedia:', err);
             }).getStudentProgress();
           } else if (user.role === 'admin' || user.role === 'guru') {
-            enterAsStaff(user);
-          } else { clearSavedSession(); loadStudentsForLogin(); }
+            enterAsStaff(user, false); // confirmed session; refresh report data in background
+          } else {
+            clearSavedSession();
+            currentUser = null;
+            loadStudentsForLogin();
+          }
+        }).withFailureHandler(err => {
+          // Network failure alone does not prove the saved session is invalid.
+          console.warn('[NUSA DEV] Validasi sesi tertunda; mempertahankan tampilan tersimpan:', err);
+          finishSessionRestore();
         }).restoreSession(savedUser.token);
       } else {
-        clearSavedSession(); loadStudentsForLogin();
+        clearSavedSession();
+        loadStudentsForLogin();
       }
-    };
+    });
 
     function setSidebarMode(mode) {
       document.getElementById('snavGuest').style.display = mode === 'guest' ? 'flex' : 'none';
@@ -1666,11 +1646,16 @@
       }
     }
 
+    function finishSessionRestore() {
+      /* Intentionally no-op: never hide the cached screen while checking the session. */
+    }
+
     function loadStudentsForLogin() {
       cachedStudents = [];
       const oldGrid = document.getElementById('studentGrid');
       if (oldGrid) oldGrid.innerHTML = '';
       showScreen('login');
+      finishSessionRestore();
     }
 
     function submitChildLogin() {
@@ -1829,6 +1814,7 @@
 
       renderMap();
       showScreen('map');
+      finishSessionRestore();
       if (!isSilentRestore) {
         speak(`Selamat datang ${user.nama} di Petualangan Belajar di TK Ceria Bersama NUSA!`, null, 'nusa');
       }
@@ -1851,7 +1837,9 @@
       }).withFailureHandler(err => { const errEl = document.getElementById('staffError'); errEl.textContent = (err && err.message) || 'Tidak dapat terhubung ke API DEV. Periksa URL deployment dan akses Web App.'; errEl.style.display = 'block'; }).loginStaff(u, p);
     }
 
-    function enterAsStaff(user) {
+    function enterAsStaff(user, skipDashboardRefresh) {
+      currentUser = user;
+      activeUser = user;
       saveSession(user);
       setSidebarMode('staff');
       searchKeyword = '';
@@ -1896,7 +1884,8 @@
       document.getElementById('adminTeacherListBox').style.display = isAdmin ? 'block' : 'none';
 
       showScreen('dashboard');
-      refreshDashboard();
+      finishSessionRestore();
+      if (!skipDashboardRefresh) refreshDashboard();
     }
 
     // FILTER USIA UNTUK RINGKASAN & LAPORAN DASHBOARD
@@ -1935,7 +1924,14 @@
         .catch(err => {
           console.error('[NUSA DEV] Gagal memuat rekap dashboard:', err);
           const detail = (err && err.message) || String(err || 'Kesalahan tidak diketahui');
-          alert('Rekap dashboard gagal dimuat.\n\nDetail: ' + detail + '\n\nPeriksa sesi dan respons API DEV.');
+          const statusEl = document.getElementById('dashboardLoadError');
+          if (statusEl) {
+            statusEl.textContent = 'Rekap belum tersedia. Periksa koneksi API DEV lalu coba muat ulang.';
+            statusEl.style.display = 'block';
+            statusEl.title = detail;
+          } else {
+            alert('Rekap dashboard gagal dimuat.\n\nDetail: ' + detail + '\n\nPeriksa sesi dan respons API DEV.');
+          }
         });
     }
 
@@ -2839,7 +2835,7 @@
   </script>
 
 <script>
-/* NUSA DEV GitHub/Cloudflare bridge. Index repair build: 2026-12-15-account-create-role-fix. Keep DEV-only API URL below. */
+/* NUSA DEV GitHub/Cloudflare bridge. DEV candidate V2: resilient API request diagnostics; do not deploy to production. */
 const NUSA_DEV_API_URL = 'https://script.google.com/macros/s/AKfycbzGMD9LD8E2EUfIUgcltTjqfriEiLqSVn0YDCaZE0puUZ44X-3FAEIFjpLMoaiDWplblw/exec';
 function nusaDevCall(action, args) {
   if (action === 'synthesizeSpeechCloud') return Promise.resolve({ok:false,message:'Gunakan suara perangkat.'});
@@ -2857,8 +2853,22 @@ function nusaDevCall(action, args) {
   }
   const saved = (() => { try { return JSON.parse(localStorage.getItem('tk_esn_session_v1') || 'null'); } catch(e) { return null; } })();
   const body = { action, args: args || [], token: (saved && saved.token) || '' };
-  return fetch(NUSA_DEV_API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body), redirect:'follow' })
-    .then(r => { if (!r.ok) throw new Error('API DEV mengembalikan HTTP ' + r.status); return r.json(); })
+  // Retry one time for transient connection failures. This does not bypass CORS;
+  // persistent browser NetworkError must be fixed by verifying the DEV deployment URL
+  // or configuring a same-origin/Cloudflare Worker proxy.
+  const requestOptions = { method:'POST', mode:'cors', cache:'no-store', credentials:'omit', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body), redirect:'follow' };
+  const requestOnce = () => fetch(NUSA_DEV_API_URL, requestOptions);
+  return requestOnce().catch(firstError => {
+      const isNetworkError = firstError && (firstError.name === 'TypeError' || /network|fetch/i.test(String(firstError.message || firstError)));
+      if (!isNetworkError) throw firstError;
+      return new Promise(resolve => setTimeout(resolve, 700)).then(requestOnce).catch(secondError => {
+        if (secondError && (secondError.name === 'TypeError' || /network|fetch/i.test(String(secondError.message || secondError)))) {
+          throw new Error('Browser tidak menerima respons dari API DEV setelah 2 percobaan. URL: ' + NUSA_DEV_API_URL + '. Periksa URL deployment Web App DEV dan aksesnya. Jika URL benar, kemungkinan CORS/redirect Google Apps Script memerlukan proxy Cloudflare Worker; perubahan index saja tidak dapat melewati CORS.');
+        }
+        throw secondError;
+      });
+    })
+    .then(r => { if (!r.ok) throw new Error('API DEV mengembalikan HTTP ' + r.status + '. Periksa deployment DEV dan izin akses.'); return r.json(); })
     .then(res => {
       if (res && res.user) res.user = nusaNormalizeUser(res.user, res.token || body.token);
       if (res && Array.isArray(res.students)) res.students = res.students.map(u => nusaNormalizeUser(u, body.token));
