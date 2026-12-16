@@ -262,10 +262,10 @@
     .screen {
       display: none;
     }
-    .screen.active { display: block; }
+    .screen.active { display: block; animation: fadeSoft 0.2s ease; }
 
     @keyframes fadeSoft {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -757,53 +757,6 @@
       box-shadow: 0 20px 40px rgba(0,0,0,0.2);
     }
 
-    .pin-slots-6 {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 8px;
-      margin: 14px 0 16px;
-    }
-
-    .pin-slot {
-      aspect-ratio: 1;
-      border-radius: 14px;
-      background: var(--card-white);
-      border: 2.5px solid #D8D3C5;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.4rem;
-      font-weight: 700;
-      color: #D99B26;
-    }
-    .pin-slot.filled {
-      border-color: var(--soft-blue);
-      background: var(--pastel-sky);
-    }
-
-    .keypad-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      max-width: 310px;
-      margin: 0 auto;
-    }
-
-    .key-btn {
-      height: 56px;
-      border-radius: 16px;
-      border: 2px solid #E5E1D4;
-      background: var(--card-white);
-      font-size: 1.55rem;
-      font-weight: 600;
-      color: var(--text-charcoal);
-      box-shadow: var(--clay-btn-shadow);
-      cursor: pointer;
-    }
-    .key-btn:active { transform: translateY(2px); }
-    .key-btn.key-del { background: var(--pastel-yellow); color: #7C5C14; font-size: 1rem; }
-    .key-btn.key-go { background: var(--pastel-mint-pill); color: #FFF; font-size: 1.15rem; }
-
     @media (max-width: 780px) {
       html, body {
         height: auto;
@@ -862,7 +815,6 @@
       }
     }
 
-    /* DEV completion result: clear result card instead of browser alert */
     .nusa-result-backdrop { display:none; position:fixed; inset:0; z-index:9999; background:rgba(18,35,48,.58); align-items:center; justify-content:center; padding:18px; }
     .nusa-result-backdrop.active { display:flex; }
     .nusa-result-card { width:min(420px,100%); text-align:center; background:#fffdf6; border:3px solid #f3cc61; border-radius:28px; padding:28px 22px 24px; box-shadow:0 18px 60px rgba(0,0,0,.24); animation:nusaResultPop .25s ease-out; }
@@ -876,10 +828,7 @@
     .nusa-result-stat span { font-size:.82rem; font-weight:700; }
     .nusa-result-button { border:0; border-radius:16px; padding:14px 20px; width:100%; font:inherit; font-weight:800; color:white; background:#267653; box-shadow:0 4px 0 #174e36; cursor:pointer; }
     @keyframes nusaResultPop { from { opacity:0; transform:translateY(8px) scale(.96); } to { opacity:1; transform:translateY(0) scale(1); } }
-75% { width: 72%; opacity: 1; }
-      100% { width: 92%; opacity: .2; }
-    }
-</style>
+  </style>
 </head>
 <body>
 
@@ -1007,7 +956,8 @@
 
       <!-- ================= SCREEN 2: DASHBOARD GURU & ADMIN ================= -->
       <div id="screenDashboard" class="screen">
-        <!-- FILTER USIA GLOBAL UNTUK RINGKASAN & LAPORAN -->
+        <div id="dashboardLoadError" role="alert" style="display:none;background:#F9E5E2;border:1.5px solid #ECC8C3;color:#9E3B33;padding:12px 16px;border-radius:16px;font-weight:700;margin-bottom:16px;"></div>
+
         <div class="clay-section-card" style="padding:14px 20px; margin-bottom:18px;">
           <div class="section-header-row" style="margin-bottom:0;">
             <div style="display:flex; align-items:center; gap:8px;">
@@ -1130,7 +1080,6 @@
           </div>
         </div>
 
-        <!-- TABEL LAPORAN BINTANG & PIN SISWA -->
         <div class="clay-section-card" id="dashTableAnchor">
           <div class="section-header-row">
             <h3 class="section-title">📊 Laporan Bintang & PIN Siswa</h3>
@@ -1212,9 +1161,7 @@
     </main>
   </div>
 
-
   <script>
-    // Dataset modul dimuat dari file .js yang berada satu folder dengan index.html di GitHub Pages.
     const DATA_USIA_4 = [];
     const DATA_USIA_5 = [];
     const DATA_USIA_6 = [];
@@ -1298,14 +1245,26 @@
       try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (e) {}
     }
 
+    function applyProgressPayloadToUser(user, progress) {
+      if (!user || !progress || !progress.ok) return;
+      if (progress.totalStars != null) user.stars = Number(progress.totalStars) || 0;
+      else if (progress.stars != null) user.stars = Number(progress.stars) || 0;
+
+      if (progress.completed && typeof progress.completed === 'object' && !Array.isArray(progress.completed)) {
+        user.completed = Object.assign({}, progress.completed);
+      } else if (Array.isArray(progress.progress)) {
+        const map = {};
+        progress.progress.forEach(p => {
+          if (p && p.completed && p.moduleKey) map[p.moduleKey] = true;
+        });
+        user.completed = map;
+      }
+    }
+
     let currentUser = null;
-    let cachedStudents = [];
     let cachedDashboardUsers = [];
-    let currentAgeFilter = 'all';
     let dashAgeFilter = 'all';
     let searchKeyword = '';
-    let pendingStudent = null;
-    let enteredPin = '';
     let currentModule = null;
     let currentActivityIndex = 0;
     let currentSpeechText = '';
@@ -1561,22 +1520,19 @@
     // =========================================================================
     // INIT & RESTORE SESSION
     // =========================================================================
-    // Start as soon as HTML is parsed; window.onload waits for fonts/images and made refresh feel slow.
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('sidebarMascotLogo').innerHTML = MASCOT_SVGS.nusa;
       const savedUser = loadSavedSession();
 
-      // FAST RESTORE: paint the last known screen immediately; never blank the UI while network validation runs.
       if (savedUser && savedUser.token && ['siswa', 'anak', 'admin', 'guru'].includes(savedUser.role)) {
         const cachedUser = nusaNormalizeUser(savedUser, savedUser.token);
         currentUser = cachedUser;
         if (cachedUser.role === 'siswa' || cachedUser.role === 'anak') {
           enterAsStudent(cachedUser, true);
         } else {
-          enterAsStaff(cachedUser, true); // show cached dashboard immediately; fetch report later
+          enterAsStaff(cachedUser, true);
         }
 
-        // Validate asynchronously while the cached screen remains visible.
         google.script.run.withSuccessHandler(res => {
           if (!res || !res.ok || !res.user) {
             clearSavedSession();
@@ -1584,32 +1540,29 @@
             loadStudentsForLogin();
             return;
           }
-          const user = nusaNormalizeUser(Object.assign({}, res.user, { token: savedUser.token }), savedUser.token);
+          const user = nusaNormalizeUser(Object.assign({}, cachedUser, res.user, { token: savedUser.token }), savedUser.token);
           currentUser = user;
           saveSession(user);
           if (user.role === 'siswa' || user.role === 'anak') {
             enterAsStudent(user, true);
             google.script.run.withSuccessHandler(progress => {
               if (progress && progress.ok) {
-                user.stars = progress.totalStars || 0;
-                user.completed = {};
-                (progress.progress || []).forEach(p => { if (p.completed) user.completed[p.moduleKey] = true; });
+                applyProgressPayloadToUser(user, progress);
                 saveSession(user);
-                document.getElementById('totalStars').textContent = user.stars;
+                document.getElementById('totalStars').textContent = user.stars || 0;
                 renderMap();
               }
             }).withFailureHandler(err => {
               console.warn('[NUSA DEV] Progres akan diperbarui saat koneksi tersedia:', err);
             }).getStudentProgress();
           } else if (user.role === 'admin' || user.role === 'guru') {
-            enterAsStaff(user, false); // confirmed session; refresh report data in background
+            enterAsStaff(user, false);
           } else {
             clearSavedSession();
             currentUser = null;
             loadStudentsForLogin();
           }
         }).withFailureHandler(err => {
-          // Network failure alone does not prove the saved session is invalid.
           console.warn('[NUSA DEV] Validasi sesi tertunda; mempertahankan tampilan tersimpan:', err);
           finishSessionRestore();
         }).restoreSession(savedUser.token);
@@ -1638,7 +1591,7 @@
     function handleGlobalSearch(val) {
       searchKeyword = String(val || '').trim().toLowerCase();
       if (!currentUser) {
-        renderStudentCards();
+        return;
       } else if (currentUser.role === 'siswa') {
         renderMap();
       } else {
@@ -1651,9 +1604,6 @@
     }
 
     function loadStudentsForLogin() {
-      cachedStudents = [];
-      const oldGrid = document.getElementById('studentGrid');
-      if (oldGrid) oldGrid.innerHTML = '';
       showScreen('login');
       finishSessionRestore();
     }
@@ -1664,24 +1614,31 @@
       const err = document.getElementById('childLoginError');
       err.style.display = 'none';
       if (!username || !/^\d{4,8}$/.test(pin)) {
-        err.textContent = 'Masukkan username dan PIN 4–8 angka.'; err.style.display = 'block'; return;
+        err.textContent = 'Masukkan username dan PIN 4–8 angka.';
+        err.style.display = 'block';
+        return;
       }
       google.script.run.withSuccessHandler(res => {
         if (!res || !res.ok || !res.user) {
           err.textContent = (res && (res.message || res.msg)) || 'Login gagal. Periksa username dan PIN.';
-          err.style.display = 'block'; return;
+          err.style.display = 'block';
+          return;
         }
         document.getElementById('childPin').value = '';
-        currentUser = res.user;
-        enterAsStudent(res.user, false);
+        currentUser = nusaNormalizeUser(res.user, res.token || '');
+        enterAsStudent(currentUser, false);
         google.script.run.withSuccessHandler(progress => {
           if (progress && progress.ok) {
-            currentUser.stars = progress.totalStars || 0; currentUser.completed = {};
-            (progress.progress || []).forEach(p => { if (p.completed) currentUser.completed[p.moduleKey] = true; });
-            saveSession(currentUser); renderMap();
+            applyProgressPayloadToUser(currentUser, progress);
+            saveSession(currentUser);
+            document.getElementById('totalStars').textContent = currentUser.stars || 0;
+            renderMap();
           }
         }).getStudentProgress();
-      }).withFailureHandler(err => { const errEl = document.getElementById('childLoginError'); errEl.textContent = (err && err.message) || 'Tidak dapat terhubung ke API DEV. Periksa URL deployment dan akses Web App.'; errEl.style.display = 'block'; }).loginStudent(username, pin);
+      }).withFailureHandler(e => {
+        err.textContent = (e && e.message) || 'Tidak dapat terhubung ke API DEV. Periksa URL deployment dan akses Web App.';
+        err.style.display = 'block';
+      }).loginStudent(username, pin);
     }
 
     function switchLoginTab(tab) {
@@ -1691,132 +1648,27 @@
       document.getElementById('panelStaff').style.display = tab === 'staff' ? 'block' : 'none';
     }
 
-    function setAgeFilter(age, btn) {
-      currentAgeFilter = age;
-      document.querySelectorAll('#panelSiswa .clay-pill').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      renderStudentCards();
-    }
-
-    function renderStudentCards() {
-      const grid = document.getElementById('studentGrid');
-      grid.innerHTML = '';
-
-      const filtered = cachedStudents.filter(s => {
-        const matchAge = currentAgeFilter === 'all' || String(s.usia) === currentAgeFilter;
-        const matchSearch = !searchKeyword || s.nama.toLowerCase().includes(searchKeyword);
-        return matchAge && matchSearch;
-      });
-
-      if (filtered.length === 0) {
-        grid.innerHTML = '<p style="color:var(--text-muted); font-weight:700;">Tidak ada nama siswa yang cocok.</p>';
-        return;
-      }
-
-      filtered.forEach((s, idx) => {
-        const tone = idx % 4;
-        const card = document.createElement('div');
-        card.className = `pastel-student-card tone-${tone}`;
-        card.onclick = () => openStudentPinPad(s);
-        card.innerHTML = `
-          <div class="avatar-medallion">${s.avatar}</div>
-          <div class="pcard-name">${s.nama}</div>
-          <div style="font-size:0.84rem; font-weight:700; color:var(--text-muted); margin-top:2px;">Usia ${s.usia} Th • ⭐ ${s.stars}</div>
-          <div class="status-pill">🔑 Isi 6 PIN</div>
-        `;
-        grid.appendChild(card);
-      });
-    }
-
-    function openStudentPinPad(student) {
-      speechSeqId++;
-      pendingStudent = student;
-      enteredPin = '';
-      updatePinDots();
-      document.getElementById('pinStudentAvatar').textContent = student.avatar;
-      document.getElementById('pinStudentName').textContent = `Halo, ${student.nama}!`;
-      document.getElementById('pinErrorMsg').style.display = 'none';
-      document.getElementById('pinModal').classList.add('active');
-      speak(`Halo ${student.nama}! Ketuk enam angka PIN kamu ya!`, null, 'nusa');
-    }
-
-    function closePinModal() {
-      document.getElementById('pinModal').classList.remove('active');
-      pendingStudent = null;
-      enteredPin = '';
-    }
-
-    function pressPinKey(digit) {
-      if (enteredPin.length >= 6) return;
-      enteredPin += digit;
-      updatePinDots();
-      if (enteredPin.length === 6) setTimeout(confirmStudentPin, 220);
-    }
-
-    function clearPinKey() {
-      enteredPin = enteredPin.slice(0, -1);
-      document.getElementById('pinErrorMsg').style.display = 'none';
-      updatePinDots();
-    }
-
-    function updatePinDots() {
-      for (let i = 0; i < 6; i++) {
-        const dot = document.getElementById('dot' + i);
-        if (i < enteredPin.length) {
-          dot.textContent = '⭐';
-          dot.classList.add('filled');
-        } else {
-          dot.textContent = '';
-          dot.classList.remove('filled');
-        }
-      }
-    }
-
-    function confirmStudentPin() {
-      if (enteredPin.length < 6) {
-        const err = document.getElementById('pinErrorMsg');
-        err.textContent = 'Ketuk 6 angka PIN terlebih dahulu ya!';
-        err.style.display = 'block';
-        return;
-      }
-
-      google.script.run.withSuccessHandler(res => {
-        if (res.ok) {
-          document.getElementById('pinModal').classList.remove('active');
-          enterAsStudent(res.user, false);
-        } else {
-          speechSeqId++;
-          const err = document.getElementById('pinErrorMsg');
-          err.textContent = res.msg;
-          err.style.display = 'block';
-          speak(res.msg, null, 'nusa');
-          enteredPin = '';
-          updatePinDots();
-        }
-      }).loginStudent(pendingStudent.id, enteredPin);
-    }
-
     function enterAsStudent(user, isSilentRestore) {
       speechSeqId++;
-      currentUser = user;
+      currentUser = nusaNormalizeUser(user, user && user.token);
       searchKeyword = '';
       document.getElementById('globalSearchInput').value = '';
       document.getElementById('globalSearchInput').placeholder = 'Cari modul belajar...';
-      saveSession(user);
+      saveSession(currentUser);
       setSidebarMode('student');
 
-      document.getElementById('mainGreetingTitle').textContent = `Halo, ${user.nama}!`;
-      document.getElementById('mainGreetingSub').textContent = `Petualangan Belajar di TK Ceria Bersama NUSA • Usia ${user.usia} Tahun`;
+      document.getElementById('mainGreetingTitle').textContent = `Halo, ${currentUser.nama}!`;
+      document.getElementById('mainGreetingSub').textContent = `Petualangan Belajar di TK Ceria Bersama NUSA • Usia ${currentUser.usia} Tahun`;
       document.getElementById('headerStarBadge').style.display = 'flex';
-      document.getElementById('totalStars').textContent = user.stars || 0;
-      document.getElementById('headerAvatarBadge').textContent = user.avatar || '🐲';
+      document.getElementById('totalStars').textContent = currentUser.stars || 0;
+      document.getElementById('headerAvatarBadge').textContent = currentUser.avatar || '🐲';
       document.getElementById('snavMicBtn').style.display = 'none';
 
       renderMap();
       showScreen('map');
       finishSessionRestore();
       if (!isSilentRestore) {
-        speak(`Selamat datang ${user.nama} di Petualangan Belajar di TK Ceria Bersama NUSA!`, null, 'nusa');
+        speak(`Selamat datang ${currentUser.nama} di Petualangan Belajar di TK Ceria Bersama NUSA!`, null, 'nusa');
       }
     }
 
@@ -1827,14 +1679,17 @@
       err.style.display = 'none';
 
       google.script.run.withSuccessHandler(res => {
-        if (!res.ok) {
-          err.textContent = res.msg;
+        if (!res || !res.ok || !res.user) {
+          err.textContent = (res && (res.msg || res.message)) || 'Login gagal.';
           err.style.display = 'block';
           return;
         }
-        currentUser = res.user;
-        enterAsStaff(res.user);
-      }).withFailureHandler(err => { const errEl = document.getElementById('staffError'); errEl.textContent = (err && err.message) || 'Tidak dapat terhubung ke API DEV. Periksa URL deployment dan akses Web App.'; errEl.style.display = 'block'; }).loginStaff(u, p);
+        currentUser = nusaNormalizeUser(Object.assign({}, res.user, { token: res.token || '' }), res.token || '');
+        enterAsStaff(currentUser);
+      }).withFailureHandler(e => {
+        err.textContent = (e && e.message) || 'Tidak dapat terhubung ke API DEV. Periksa URL deployment dan akses Web App.';
+        err.style.display = 'block';
+      }).loginStaff(u, p);
     }
 
     function enterAsStaff(user, skipDashboardRefresh) {
@@ -1854,7 +1709,6 @@
         ? 'Petualangan Belajar di TK Ceria Bersama NUSA • Ringkasan & Laporan Seluruh Usia.'
         : `Petualangan Belajar di TK Ceria Bersama NUSA • Kelas Usia ${user.kelasUsia} Tahun.`;
 
-      // Atur filter usia dashboard sesuai hak akses peran
       const filterPills = document.querySelectorAll('.dash-age-pill');
       if (!isAdmin && user.kelasUsia) {
         dashAgeFilter = String(user.kelasUsia);
@@ -1888,7 +1742,6 @@
       if (!skipDashboardRefresh) refreshDashboard();
     }
 
-    // FILTER USIA UNTUK RINGKASAN & LAPORAN DASHBOARD
     function setDashAgeFilter(age) {
       dashAgeFilter = age;
       document.querySelectorAll('.dash-age-pill').forEach(btn => {
@@ -1897,12 +1750,13 @@
       renderDashboardViews(cachedDashboardUsers);
     }
 
-    // Shared session reference for dashboard rendering and account forms.
-    // Keep this global because renderDashboardViews() and addStudent() also read it.
     let activeUser = currentUser || loadSavedSession();
 
     function refreshDashboard() {
       activeUser = currentUser || loadSavedSession();
+      const statusEl = document.getElementById('dashboardLoadError');
+      if (statusEl) statusEl.style.display = 'none';
+
       if (!activeUser || !activeUser.token || !activeUser.role) {
         console.error('[NUSA DEV] Rekap dibatalkan: sesi pengguna tidak ditemukan.');
         alert('Sesi login tidak ditemukan. Silakan login ulang, lalu buka dashboard.');
@@ -1910,8 +1764,6 @@
       }
       if (!currentUser) currentUser = activeUser;
 
-      // Cloudflare/GitHub Pages tidak menyediakan google.script.run secara native.
-      // Gunakan bridge HTTP DEV yang sudah tersedia di bagian bawah file.
       nusaDevCall('getDashboardData', [activeUser.role, activeUser.kelasUsia || null])
         .then(users => {
           if (!Array.isArray(users)) {
@@ -1924,7 +1776,6 @@
         .catch(err => {
           console.error('[NUSA DEV] Gagal memuat rekap dashboard:', err);
           const detail = (err && err.message) || String(err || 'Kesalahan tidak diketahui');
-          const statusEl = document.getElementById('dashboardLoadError');
           if (statusEl) {
             statusEl.textContent = 'Rekap belum tersedia. Periksa koneksi API DEV lalu coba muat ulang.';
             statusEl.style.display = 'block';
@@ -1989,7 +1840,7 @@
           card.style.padding = '14px 10px';
           card.innerHTML = `
             <div class="avatar-medallion" style="width:62px; height:62px; font-size:2.3rem;">${s.avatar || '🐲'}</div>
-            <div class="pcard-name" style="font-size:1.08rem;">${s.nama}</div>
+            <div class="pcard-name" style="font-size:1.08rem;">${nusaEscapeText(s.nama)}</div>
             <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Usia ${s.usia} Th</div>
             <div class="status-pill" style="font-size:0.75rem;">${statusText} (${doneCount}/20)</div>
           `;
@@ -2023,8 +1874,8 @@
             <div style="display:flex; align-items:center; gap:10px;">
               <span style="font-size:1.8rem;">${s.avatar || '🐲'}</span>
               <div>
-                <div style="font-weight:800; font-size:0.95rem;">${s.nama} (Usia ${s.usia} Th)</div>
-                <div style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Selesai ${d} dari 20 modul • Username: <b>${s.username || '-'}</b></div>
+                <div style="font-weight:800; font-size:0.95rem;">${nusaEscapeText(s.nama)} (Usia ${s.usia} Th)</div>
+                <div style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Selesai ${d} dari 20 modul • Username: <b>${nusaEscapeText(s.username || '-')}</b></div>
               </div>
             </div>
             <span style="background:var(--pastel-peach); color:#9E3B33; padding:4px 10px; border-radius:10px; font-size:0.78rem; font-weight:700;">⭐ ${s.stars || 0}</span>
@@ -2045,10 +1896,10 @@
           const doneCount = u.completed ? Object.keys(u.completed).length : 0;
           const tr = document.createElement('tr');
           tr.innerHTML = `
-            <td>${u.avatar || '🐲'} <b>${u.nama}</b></td>
+            <td>${u.avatar || '🐲'} <b>${nusaEscapeText(u.nama)}</b></td>
             <td>${u.usia} Th</td>
-            <td><span style="background:var(--pastel-sky); color:#2D5D8A; padding:4px 8px; border-radius:8px; font-weight:800;">${u.username || '-'}</span></td>
-            <td>${activeUser && activeUser.role === 'admin' ? `<div style="display:flex;gap:5px;min-width:170px;"><select id="assignTeacher_${u.id}" class="tactile-input" style="padding:5px;min-width:110px;"><option value="">Belum ditentukan</option>${users.filter(t => t.role === 'guru' && t.status !== 'nonaktif').map(t => `<option value="${t.id}" ${String(u.assignedTeacherId || '') === String(t.id) ? 'selected' : ''}>${nusaEscapeText(t.nama)}</option>`).join('')}</select><button class="btn-mini" onclick="saveStudentTeacher('${u.id}')">Simpan</button></div>` : (staff.find(t => String(t.id) === String(u.assignedTeacherId))?.nama || (u.assignedTeacherId ? 'Guru' : 'Belum ditentukan'))}</td>
+            <td><span style="background:var(--pastel-sky); color:#2D5D8A; padding:4px 8px; border-radius:8px; font-weight:800;">${nusaEscapeText(u.username || '-')}</span></td>
+            <td>${activeUser && activeUser.role === 'admin' ? `<div style="display:flex;gap:5px;min-width:170px;"><select id="assignTeacher_${u.id}" class="tactile-input" style="padding:5px;min-width:110px;"><option value="">Belum ditentukan</option>${users.filter(t => t.role === 'guru' && t.status !== 'nonaktif').map(t => `<option value="${t.id}" ${String(u.assignedTeacherId || '') === String(t.id) ? 'selected' : ''}>${nusaEscapeText(t.nama)}</option>`).join('')}</select><button class="btn-mini" onclick="saveStudentTeacher('${u.id}')">Simpan</button></div>` : nusaEscapeText(staff.find(t => String(t.id) === String(u.assignedTeacherId))?.nama || (u.assignedTeacherId ? 'Guru' : 'Belum ditentukan'))}</td>
             <td>⭐ ${u.stars || 0}</td>
             <td>${doneCount}/20</td>
             <td>
@@ -2064,9 +1915,9 @@
         const roleLabel = u.role === 'guru' ? `GURU (${u.kelasUsia} Th)` : 'ADMIN';
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><b>${u.nama}</b></td>
+          <td><b>${nusaEscapeText(u.nama)}</b></td>
           <td>${roleLabel}</td>
-          <td>${u.username}</td>
+          <td>${nusaEscapeText(u.username)}</td>
           <td>${u.role === 'guru' ? `<button class="btn-mini" style="background:var(--pastel-sky); color:#2D5D8A; margin-right:4px;" onclick="openTeacherPasswordReset('${u.id}')">Reset Password</button>` : '-'} ${u.id !== 'adm1' ? `<button class="btn-mini" style="background:var(--pastel-peach); color:#9E3B33;" onclick="doDeleteUser('${u.id}')">Hapus</button>` : ''}</td>
         `;
         tBody.appendChild(tr);
@@ -2087,7 +1938,7 @@
           refreshDashboard();
         })
         .withFailureHandler(err => alert('Gagal menyimpan penanggung jawab: ' + ((err && err.message) || err)))
-        .assignStudentTeacher({studentId:studentId,assignedTeacherId:select.value});
+        .assignStudentTeacher({ studentId: studentId, assignedTeacherId: select.value });
     }
 
     function addStudent() {
@@ -2105,7 +1956,6 @@
         avatar: document.getElementById('newSiswaAvatar').value,
         pin
       };
-      // Server enforces assignment; teacher IDs are accepted only from admin sessions.
       if (activeUser && activeUser.role === 'admin') payload.assignedTeacherId = assignedTeacherId;
       google.script.run
         .withSuccessHandler(res => {
@@ -2147,7 +1997,6 @@
 
       google.script.run
         .withSuccessHandler(res => {
-          console.log('[NUSA DEV] createAccount response:', res);
           if (!res || typeof res !== 'object') {
             alert('Respons API DEV kosong atau tidak valid. Pastikan Cloudflare memakai index.html terbaru dan deployment Apps Script DEV yang benar.');
             return;
@@ -2165,7 +2014,6 @@
           refreshDashboard();
         })
         .withFailureHandler(err => {
-          console.error('[NUSA DEV] createAccount failed:', err);
           const detail = (err && err.message) || (typeof err === 'string' ? err : 'Kesalahan jaringan atau respons API tidak dapat dibaca.');
           alert('Gagal menghubungi API DEV.\n\nDetail: ' + detail);
         })
@@ -2179,7 +2027,6 @@
           usia: kelasUsia
         });
     }
-
 
     let teacherPasswordResetTargetId = '';
     function openTeacherPasswordReset(userId) {
@@ -2217,7 +2064,7 @@
       if (!confirm('Reset password guru ini? Guru harus login kembali menggunakan password baru.')) return;
       button.disabled = true;
       button.textContent = 'Menyimpan...';
-      nusaDevCall('adminResetTeacherPassword', [{userId:teacherPasswordResetTargetId,newPassword:password}])
+      nusaDevCall('adminResetTeacherPassword', [{ userId: teacherPasswordResetTargetId, newPassword: password }])
         .then(res => {
           if (!res || res.ok !== true) throw new Error((res && (res.message || res.msg)) || 'Backend DEV tidak mengonfirmasi reset password.');
           closeTeacherPasswordReset();
@@ -2236,7 +2083,7 @@
     function doDeleteUser(id) {
       if (!confirm('Hapus akun ini secara permanen?')) return;
       google.script.run.withSuccessHandler(res => {
-        if (!res.ok) alert(res.msg);
+        if (res && res.ok === false) alert(res.msg || res.message);
         refreshDashboard();
       }).deleteAccount(id);
     }
@@ -2249,6 +2096,7 @@
       if (tokenToRevoke) { try { google.script.run.logout(tokenToRevoke); } catch (e) {} }
       clearSavedSession();
       currentUser = null;
+      activeUser = null;
       searchKeyword = '';
       document.getElementById('globalSearchInput').value = '';
       document.getElementById('globalSearchInput').placeholder = 'Cari nama siswa...';
@@ -2403,8 +2251,29 @@
       return [];
     }
 
-    // Memuat modul usia yang sedang dibutuhkan saja; kegagalan satu file tidak memblokir modul lain.
-    const NUSA_MODULE_ASSET_VERSION = '20261216-loader-v3';
+    const NUSA_MODULE_ASSET_VERSION = '20261216-loader-v4';
+    const NUSA_MODULE_CACHE_PREFIX = 'nusa_modules_cache_v1_age_';
+
+    function readSessionModuleCache(age) {
+      try {
+        const raw = sessionStorage.getItem(NUSA_MODULE_CACHE_PREFIX + age);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.ver === NUSA_MODULE_ASSET_VERSION && Array.isArray(parsed.modules) && parsed.modules.length > 0) {
+          return parsed.modules;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function writeSessionModuleCache(age, modules) {
+      try {
+        sessionStorage.setItem(NUSA_MODULE_CACHE_PREFIX + age, JSON.stringify({
+          ver: NUSA_MODULE_ASSET_VERSION,
+          modules
+        }));
+      } catch (e) {}
+    }
 
     function ensureModulesForAge(age) {
       age = Number(age);
@@ -2413,6 +2282,14 @@
       if (NUSA_AGE_MODULES_LOADING.has(age)) return NUSA_AGE_MODULES_LOADING.get(age);
 
       const dataset = getDatasetByAge(age);
+      const cachedModules = readSessionModuleCache(age);
+      if (cachedModules) {
+        dataset.length = 0;
+        cachedModules.forEach(m => dataset.push(m));
+        NUSA_AGE_MODULES_LOADED.add(age);
+        return Promise.resolve(dataset);
+      }
+
       dataset.length = 0;
       const jobs = [];
       for (let moduleId = 1; moduleId <= 20; moduleId++) {
@@ -2420,12 +2297,11 @@
           const fileName = `U${age}_M${moduleId}.js`;
           const url = new URL(fileName + `?v=${NUSA_MODULE_ASSET_VERSION}`, document.baseURI).href;
           try {
-            const response = await fetch(url, { cache: 'no-store' });
+            const response = await fetch(url, { cache: 'default' });
             if (!response.ok) throw new Error('HTTP ' + response.status);
             const source = await response.text();
             let mod = null;
 
-            // U4/U6 data files append directly to DATA_USIA_*. U5 data files use `const U5_Mn = {...}`.
             if (/\bDATA_USIA_[456]\.push\s*\(/.test(source)) {
               const target = `DATA_USIA_${age}`;
               if (!new RegExp(`\\b${target}\\.push\\s*\\(`).test(source)) {
@@ -2434,11 +2310,10 @@
               const beforeIds = new Set(dataset.map(x => Number(x.modulId)));
               const script = document.createElement('script');
               script.textContent = source + `\n//# sourceURL=${fileName}`;
-              document.head.appendChild(script); // classic inline script executes synchronously
+              document.head.appendChild(script);
               mod = dataset.find(x => Number(x.modulId) === moduleId && !beforeIds.has(Number(x.modulId))) ||
                     dataset.find(x => Number(x.modulId) === moduleId) || null;
             } else {
-              // The checked U5 assets are plain object literals. Parse as JSON to avoid window/lexical export mismatch.
               const match = source.match(/^\s*const\s+U[456]_M(\d+)\s*=\s*([\s\S]*?)\s*;?\s*$/);
               if (!match) throw new Error('Format ekspor modul tidak dikenal.');
               if (Number(match[1]) !== moduleId) throw new Error('Nomor modul di nama file tidak cocok.');
@@ -2449,7 +2324,6 @@
             }
             return mod;
           } catch (error) {
-            // M11-M20 are not in the current repository yet; skip missing files without stopping existing modules.
             console.warn(`[NUSA DEV] ${fileName} dilewati:`, error.message || error);
             return null;
           }
@@ -2462,10 +2336,13 @@
         results.filter(Boolean).forEach(mod => byId.set(Number(mod.modulId), mod));
         dataset.length = 0;
         [...byId.values()].sort((a, b) => Number(a.modulId || 0) - Number(b.modulId || 0)).forEach(mod => dataset.push(mod));
-        if (dataset.length > 0) NUSA_AGE_MODULES_LOADED.add(age);
-        else NUSA_AGE_MODULES_LOADED.delete(age);
+        if (dataset.length > 0) {
+          NUSA_AGE_MODULES_LOADED.add(age);
+          writeSessionModuleCache(age, dataset);
+        } else {
+          NUSA_AGE_MODULES_LOADED.delete(age);
+        }
         NUSA_AGE_MODULES_LOADING.delete(age);
-        console.info(`[NUSA DEV] Usia ${age}: ${dataset.length} modul berhasil dimuat; saat ini tersedia hingga M${dataset.length ? Math.max(...dataset.map(m => Number(m.modulId)||0)) : 0}.`);
         return dataset;
       }).catch(error => {
         NUSA_AGE_MODULES_LOADING.delete(age);
@@ -2479,26 +2356,40 @@
     function renderMap() {
       if (!currentUser) return;
       const age = Number(currentUser.usia);
+      const completed = currentUser.completed || {};
+      const doneKeys = Object.keys(completed).filter(k => !!completed[k]);
+      const fallbackTotal = 20;
+
+      document.getElementById('mapTitle').textContent = `Petualangan Belajar di TK Ceria • Usia ${age} Tahun`;
+      document.getElementById('totalStars').textContent = String(currentUser.stars || 0);
+
       if (!NUSA_AGE_MODULES_LOADED.has(age)) {
+        const doneCount = doneKeys.length;
+        const pct = Math.min(100, Math.round((doneCount / fallbackTotal) * 100));
+        document.getElementById('mapProgressText').textContent = `🏆 ${doneCount} dari ${fallbackTotal} Pulau Selesai`;
+        document.getElementById('mapProgressPercent').textContent = `${pct}%`;
+        document.getElementById('mapJourneyFill').style.width = `${pct}%`;
+
         const loadingContainer = document.getElementById('adventurePath');
-        if (loadingContainer) loadingContainer.innerHTML = '<div style="padding:22px;text-align:center;font-weight:700;color:var(--text-muted);">✨ Menyiapkan pulau belajar...</div>';
+        if (loadingContainer) {
+          loadingContainer.innerHTML = '<div style="padding:22px;text-align:center;font-weight:700;color:var(--text-muted);grid-column:1/-1;">✨ Menyiapkan pulau belajar...</div>';
+        }
         ensureModulesForAge(age).then(() => {
           if (currentUser && Number(currentUser.usia) === age) renderMap();
         });
         return;
       }
-      document.getElementById('mapTitle').textContent = `Petualangan Belajar di TK Ceria • Usia ${age} Tahun`;
+
       const container = document.getElementById('adventurePath');
       container.innerHTML = '';
 
       const modules = getDatasetByAge(age);
-      const completed = currentUser.completed || {};
-      const totalModules = modules.length;
+      const totalModules = Math.max(modules.length, 1);
 
       let doneTotal = 0;
       let firstUnfinishedFound = false;
 
-      for (let i = 0; i < totalModules; i++) {
+      for (let i = 0; i < modules.length; i++) {
         const mod = modules.find(m => Number(m.modulId) === (i + 1)) || modules[i];
         if (!mod || !Array.isArray(mod.aktivitas) || mod.aktivitas.length === 0) continue;
 
@@ -2534,7 +2425,7 @@
               <span style="font-size:0.76rem; font-weight:700; color:var(--text-muted);">${guideInfo.emoji} ${guideInfo.name}</span>
               ${badgePill}
             </div>
-            <div style="font-family:'Fredoka',sans-serif; font-size:1.06rem; font-weight:600; color:var(--text-charcoal); line-height:1.25;">${mod.judul}</div>
+            <div style="font-family:'Fredoka',sans-serif; font-size:1.06rem; font-weight:600; color:var(--text-charcoal); line-height:1.25;">${nusaEscapeText(mod.judul)}</div>
             <div style="margin-top:6px; font-size:0.9rem;">${isDone ? '⭐⭐⭐' : '☆☆☆'}</div>
           </div>
         `;
@@ -2542,7 +2433,7 @@
       }
 
       const pct = Math.round((doneTotal / totalModules) * 100);
-      document.getElementById('mapProgressText').textContent = `🏆 ${doneTotal} dari ${totalModules} Pulau Selesai`;
+      document.getElementById('mapProgressText').textContent = `🏆 ${doneTotal} dari ${modules.length} Pulau Selesai`;
       document.getElementById('mapProgressPercent').textContent = `${pct}%`;
       document.getElementById('mapJourneyFill').style.width = `${pct}%`;
     }
@@ -2598,13 +2489,13 @@
         const card = document.createElement('div');
         card.className = 'option-card';
         const visualHTML = item.gambar && item.gambar.startsWith('http')
-          ? `<img src="${item.gambar}" alt="${item.label || ''}">`
+          ? `<img src="${item.gambar}" alt="${nusaEscapeText(item.label || '')}">`
           : (item.emoji || '🌟');
 
         card.innerHTML = `
           <div class="option-num-badge">${idx + 1}</div>
           <div class="option-visual">${visualHTML}</div>
-          ${item.label ? `<div class="option-label">${item.label}</div>` : ''}
+          ${item.label ? `<div class="option-label">${nusaEscapeText(item.label)}</div>` : ''}
         `;
 
         card.onclick = () => {
@@ -2787,7 +2678,6 @@
       const nama = getStudentFirstName();
       const judulModul = currentModule.judul || 'modul ini';
 
-      // Simpan progres dahulu; setelah berhasil, tampilkan hasil di dalam aplikasi.
       google.script.run
         .withSuccessHandler(res => {
           if (!res || res.ok !== true) {
@@ -2796,8 +2686,8 @@
             return;
           }
 
-          currentUser.stars = Number(res.stars) || 0;
-          currentUser.completed = res.completed || {};
+          currentUser.stars = res.stars != null ? Number(res.stars) : (Number(currentUser.stars) || 0);
+          currentUser.completed = Object.assign({}, currentUser.completed || {}, res.completed || {}, { [key]: true });
           saveSession(currentUser);
           const totalStars = document.getElementById('totalStars');
           if (totalStars) totalStars.textContent = String(currentUser.stars);
@@ -2827,93 +2717,98 @@
     function closeCelebration() {
       const overlay = document.getElementById('nusaResultOverlay');
       if (overlay) overlay.classList.remove('active');
-      const modal = document.getElementById('celebrationModal');
-      if (modal) modal.classList.remove('active');
       stopAllAudio();
       handleBackToMap();
     }
   </script>
 
-<script>
-/* NUSA DEV GitHub/Cloudflare bridge. DEV candidate V2: resilient API request diagnostics; do not deploy to production. */
-const NUSA_DEV_API_URL = 'https://script.google.com/macros/s/AKfycbzGMD9LD8E2EUfIUgcltTjqfriEiLqSVn0YDCaZE0puUZ44X-3FAEIFjpLMoaiDWplblw/exec';
-function nusaDevCall(action, args) {
-  if (action === 'synthesizeSpeechCloud') return Promise.resolve({ok:false,message:'Gunakan suara perangkat.'});
-  // Normalize account payloads before sending them to the DEV API.
-  if (action === 'createAccount' && args && args[0]) {
-    const p = Object.assign({}, args[0]);
-    if (p.pass && !p.password) p.password = p.pass;
-    if (p.password && !p.pass) p.pass = p.password;
-    if (p.usia && !p.kelasUsia) p.kelasUsia = p.usia;
-    if (p.kelasUsia && !p.usia) p.usia = p.kelasUsia;
-    args = [p].concat(args.slice(1));
-  }
-  if (!NUSA_DEV_API_URL || NUSA_DEV_API_URL.indexOf('PASTE_') === 0) {
-    return Promise.reject(new Error('API DEV belum dipasang. Deploy proyek Apps Script DEV, lalu isi NUSA_DEV_API_URL di index.html.'));
-  }
-  const saved = (() => { try { return JSON.parse(localStorage.getItem('tk_esn_session_v1') || 'null'); } catch(e) { return null; } })();
-  const body = { action, args: args || [], token: (saved && saved.token) || '' };
-  // Retry one time for transient connection failures. This does not bypass CORS;
-  // persistent browser NetworkError must be fixed by verifying the DEV deployment URL
-  // or configuring a same-origin/Cloudflare Worker proxy.
-  const requestOptions = { method:'POST', mode:'cors', cache:'no-store', credentials:'omit', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body), redirect:'follow' };
-  const requestOnce = () => fetch(NUSA_DEV_API_URL, requestOptions);
-  return requestOnce().catch(firstError => {
-      const isNetworkError = firstError && (firstError.name === 'TypeError' || /network|fetch/i.test(String(firstError.message || firstError)));
-      if (!isNetworkError) throw firstError;
-      return new Promise(resolve => setTimeout(resolve, 700)).then(requestOnce).catch(secondError => {
-        if (secondError && (secondError.name === 'TypeError' || /network|fetch/i.test(String(secondError.message || secondError)))) {
-          throw new Error('Browser tidak menerima respons dari API DEV setelah 2 percobaan. URL: ' + NUSA_DEV_API_URL + '. Periksa URL deployment Web App DEV dan aksesnya. Jika URL benar, kemungkinan CORS/redirect Google Apps Script memerlukan proxy Cloudflare Worker; perubahan index saja tidak dapat melewati CORS.');
-        }
-        throw secondError;
-      });
-    })
-    .then(r => { if (!r.ok) throw new Error('API DEV mengembalikan HTTP ' + r.status + '. Periksa deployment DEV dan izin akses.'); return r.json(); })
-    .then(res => {
-      if (res && res.user) res.user = nusaNormalizeUser(res.user, res.token || body.token);
-      if (res && Array.isArray(res.students)) res.students = res.students.map(u => nusaNormalizeUser(u, body.token));
-      if (res && res.message && !res.msg) res.msg = res.message;
-      if (action === 'getStudentsList') {
-        if (!res || res.ok === false) throw new Error((res && (res.message || res.msg)) || 'API gagal mengambil daftar siswa.');
-        return (res.students || []).map(nusaLegacyStudent);
+  <script>
+    /* NUSA DEV GitHub/Cloudflare bridge. DEV candidate V2: resilient API request diagnostics; do not deploy to production. */
+    const NUSA_DEV_API_URL = 'https://script.google.com/macros/s/AKfycbzGMD9LD8E2EUfIUgcltTjqfriEiLqSVn0YDCaZE0puUZ44X-3FAEIFjpLMoaiDWplblw/exec';
+    function nusaDevCall(action, args) {
+      if (action === 'synthesizeSpeechCloud') return Promise.resolve({ ok: false, message: 'Gunakan suara perangkat.' });
+      if (action === 'createAccount' && args && args[0]) {
+        const p = Object.assign({}, args[0]);
+        if (p.pass && !p.password) p.password = p.pass;
+        if (p.password && !p.pass) p.pass = p.password;
+        if (p.usia && !p.kelasUsia) p.kelasUsia = p.usia;
+        if (p.kelasUsia && !p.usia) p.usia = p.kelasUsia;
+        args = [p].concat(args.slice(1));
       }
-      if (action === 'getDashboardData') {
-        if (!res || res.ok !== true) throw new Error((res && (res.message || res.msg)) || 'API gagal mengambil rekap akun.');
-        if (!Array.isArray(res.users)) throw new Error('Respons API dashboard tidak memuat daftar users. Pastikan deployment Apps Script DEV terbaru aktif.');
-        return nusaLegacyUsers(res.users);
+      if (!NUSA_DEV_API_URL || NUSA_DEV_API_URL.indexOf('PASTE_') === 0) {
+        return Promise.reject(new Error('API DEV belum dipasang. Deploy proyek Apps Script DEV, lalu isi NUSA_DEV_API_URL di index.html.'));
       }
-      return res;
-    });
-}
-function nusaNormalizeUser(user, token) {
-  const u = Object.assign({}, user || {});
-  if (u.role === 'anak') u.role = 'siswa';
-  if (u.totalStars != null && u.stars == null) u.stars = Number(u.totalStars) || 0;
-  if (!u.completed) { u.completed = {}; for (let i=0;i<(Number(u.modulesCompleted)||0);i++) u.completed['done_'+i] = true; }
-  if (token) u.token = token;
-  return u;
-}
-function nusaLegacyStudent(user) { return nusaNormalizeUser(user, user.token); }
-function nusaLegacyUsers(users) { return (users || []).map(u => nusaNormalizeUser(u, u.token)); }
-(function installNusaGoogleScriptShim(){
-  const makeRunner = (success, failure) => new Proxy({}, {
-    get(_target, method) {
-      if (method === 'withSuccessHandler') return fn => makeRunner(fn, failure);
-      if (method === 'withFailureHandler') return fn => makeRunner(success, fn);
-      return (...args) => {
-        nusaDevCall(String(method), args).then(result => { if (success) success(result); }).catch(err => {
-          if (failure) failure(err);
-          else if (method !== 'synthesizeSpeechCloud') console.error('[NUSA DEV API]', err);
-        });
+      const saved = (() => { try { return JSON.parse(localStorage.getItem('tk_esn_session_v1') || 'null'); } catch(e) { return null; } })();
+      const body = { action, args: args || [], token: (saved && saved.token) || '' };
+      const requestOptions = {
+        method: 'POST',
+        mode: 'cors',
+        cache: 'no-store',
+        credentials: 'omit',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body),
+        redirect: 'follow'
       };
+      const requestOnce = () => fetch(NUSA_DEV_API_URL, requestOptions);
+      return requestOnce().catch(firstError => {
+        const isNetworkError = firstError && (firstError.name === 'TypeError' || /network|fetch/i.test(String(firstError.message || firstError)));
+        if (!isNetworkError) throw firstError;
+        return new Promise(resolve => setTimeout(resolve, 700)).then(requestOnce).catch(secondError => {
+          if (secondError && (secondError.name === 'TypeError' || /network|fetch/i.test(String(secondError.message || secondError)))) {
+            throw new Error('Browser tidak menerima respons dari API DEV setelah 2 percobaan. URL: ' + NUSA_DEV_API_URL + '. Periksa URL deployment Web App DEV dan aksesnya. Jika URL benar, kemungkinan CORS/redirect Google Apps Script memerlukan proxy Cloudflare Worker; perubahan index saja tidak dapat melewati CORS.');
+          }
+          throw secondError;
+        });
+      })
+      .then(r => { if (!r.ok) throw new Error('API DEV mengembalikan HTTP ' + r.status + '. Periksa deployment DEV dan izin akses.'); return r.json(); })
+      .then(res => {
+        if (res && res.user) res.user = nusaNormalizeUser(res.user, res.token || body.token);
+        if (res && Array.isArray(res.students)) res.students = res.students.map(u => nusaNormalizeUser(u, body.token));
+        if (res && res.message && !res.msg) res.msg = res.message;
+        if (action === 'getStudentsList') {
+          if (!res || res.ok === false) throw new Error((res && (res.message || res.msg)) || 'API gagal mengambil daftar siswa.');
+          return (res.students || []).map(nusaLegacyStudent);
+        }
+        if (action === 'getDashboardData') {
+          if (!res || res.ok !== true) throw new Error((res && (res.message || res.msg)) || 'API gagal mengambil rekap akun.');
+          if (!Array.isArray(res.users)) throw new Error('Respons API dashboard tidak memuat daftar users. Pastikan deployment Apps Script DEV terbaru aktif.');
+          return nusaLegacyUsers(res.users);
+        }
+        return res;
+      });
     }
-  });
-  window.google = window.google || {};
-  window.google.script = window.google.script || {};
-  window.google.script.run = makeRunner(null, null);
-})();
-</script>
-
+    function nusaNormalizeUser(user, token) {
+      const u = Object.assign({}, user || {});
+      if (u.role === 'anak') u.role = 'siswa';
+      if (u.totalStars != null && u.stars == null) u.stars = Number(u.totalStars) || 0;
+      if (u.stars != null) u.stars = Number(u.stars) || 0;
+      if (!u.completed || typeof u.completed !== 'object') {
+        u.completed = {};
+        for (let i = 0; i < (Number(u.modulesCompleted) || 0); i++) u.completed['done_' + i] = true;
+      }
+      if (token) u.token = token;
+      return u;
+    }
+    function nusaLegacyStudent(user) { return nusaNormalizeUser(user, user.token); }
+    function nusaLegacyUsers(users) { return (users || []).map(u => nusaNormalizeUser(u, u.token)); }
+    (function installNusaGoogleScriptShim(){
+      const makeRunner = (success, failure) => new Proxy({}, {
+        get(_target, method) {
+          if (method === 'withSuccessHandler') return fn => makeRunner(fn, failure);
+          if (method === 'withFailureHandler') return fn => makeRunner(success, fn);
+          return (...args) => {
+            nusaDevCall(String(method), args).then(result => { if (success) success(result); }).catch(err => {
+              if (failure) failure(err);
+              else if (method !== 'synthesizeSpeechCloud') console.error('[NUSA DEV API]', err);
+            });
+          };
+        }
+      });
+      window.google = window.google || {};
+      window.google.script = window.google.script || {};
+      window.google.script.run = makeRunner(null, null);
+    })();
+  </script>
 
   <div id="nusaResultOverlay" class="nusa-result-backdrop" role="dialog" aria-modal="true" aria-labelledby="nusaResultTitle">
     <div class="nusa-result-card">
@@ -2929,14 +2824,13 @@ function nusaLegacyUsers(users) { return (users || []).map(u => nusaNormalizeUse
     </div>
   </div>
 
-
   <div id="teacherPasswordResetModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="teacherResetTitle">
     <div class="pin-card" style="max-width:440px;text-align:left;">
       <h3 id="teacherResetTitle" class="section-title" style="margin:0 0 8px;">🔐 Reset Password Guru</h3>
       <p id="teacherResetTarget" style="font-weight:700;color:var(--text-muted);margin:0 0 14px;"></p>
       <label for="teacherResetNewPassword" style="display:block;font-size:.88rem;font-weight:800;margin-bottom:5px;">Password baru (minimal 10 karakter)</label>
       <input id="teacherResetNewPassword" type="password" class="tactile-input" autocomplete="new-password" maxlength="128" placeholder="Masukkan password baru">
-      <label for="teacherResetConfirmPassword" style="display:block;font-size:.88rem;font-weight:800;margin:12px 0 5px;">Ulangi password baru</label>
+      <label for="teacherResetConfirmPassword" style="display:block;font-size:.88rem;font-weight:800;margin-bottom:5px;margin-top:12px;">Ulangi password baru</label>
       <input id="teacherResetConfirmPassword" type="password" class="tactile-input" autocomplete="new-password" maxlength="128" placeholder="Ulangi password baru">
       <p id="teacherResetError" role="alert" style="display:none;color:#C62828;font-weight:700;font-size:.88rem;margin:10px 0 0;"></p>
       <div style="display:flex;gap:10px;margin-top:18px;">
