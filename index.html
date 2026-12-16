@@ -2001,7 +2001,7 @@
           <td><b>${u.nama}</b></td>
           <td>${roleLabel}</td>
           <td>${u.username}</td>
-          <td>${u.id !== 'adm1' ? `<button class="btn-mini" style="background:var(--pastel-peach); color:#9E3B33;" onclick="doDeleteUser('${u.id}')">Hapus</button>` : '-'}</td>
+          <td>${u.role === 'guru' ? `<button class="btn-mini" style="background:var(--pastel-sky); color:#2D5D8A; margin-right:4px;" onclick="openTeacherPasswordReset('${u.id}')">Reset Password</button>` : '-'} ${u.id !== 'adm1' ? `<button class="btn-mini" style="background:var(--pastel-peach); color:#9E3B33;" onclick="doDeleteUser('${u.id}')">Hapus</button>` : ''}</td>
         `;
         tBody.appendChild(tr);
       });
@@ -2112,6 +2112,54 @@
           kelasUsia: kelasUsia,
           usia: kelasUsia
         });
+    }
+
+
+    let teacherPasswordResetTargetId = '';
+    function openTeacherPasswordReset(userId) {
+      if (!activeUser || activeUser.role !== 'admin') {
+        alert('Fitur ini hanya tersedia untuk Admin.');
+        return;
+      }
+      teacherPasswordResetTargetId = String(userId || '');
+      const teacher = (cachedDashboardUsers || []).find(u => String(u.id) === String(userId));
+      document.getElementById('teacherResetTarget').textContent = 'Guru: ' + String(teacher ? teacher.nama : '');
+      document.getElementById('teacherResetNewPassword').value = '';
+      document.getElementById('teacherResetConfirmPassword').value = '';
+      document.getElementById('teacherResetError').style.display = 'none';
+      document.getElementById('teacherPasswordResetModal').classList.add('active');
+      setTimeout(() => document.getElementById('teacherResetNewPassword').focus(), 30);
+    }
+
+    function closeTeacherPasswordReset() {
+      const modal = document.getElementById('teacherPasswordResetModal');
+      if (modal) modal.classList.remove('active');
+      teacherPasswordResetTargetId = '';
+    }
+
+    function submitTeacherPasswordReset() {
+      const errorEl = document.getElementById('teacherResetError');
+      const button = document.getElementById('teacherResetSubmitBtn');
+      const password = document.getElementById('teacherResetNewPassword').value;
+      const confirmPassword = document.getElementById('teacherResetConfirmPassword').value;
+      const fail = message => { errorEl.textContent = message; errorEl.style.display = 'block'; };
+      if (!activeUser || activeUser.role !== 'admin' || !activeUser.token) return fail('Sesi Admin tidak valid. Silakan login ulang.');
+      if (!teacherPasswordResetTargetId) return fail('Akun guru belum dipilih.');
+      if (password.length < 10) return fail('Password baru minimal 10 karakter.');
+      if (password.length > 128) return fail('Password maksimal 128 karakter.');
+      if (password !== confirmPassword) return fail('Konfirmasi password tidak sama.');
+      if (!confirm('Reset password guru ini? Guru harus login kembali menggunakan password baru.')) return;
+      button.disabled = true;
+      button.textContent = 'Menyimpan...';
+      nusaDevCall('adminResetTeacherPassword', [{userId:teacherPasswordResetTargetId,newPassword:password}])
+        .then(res => {
+          if (!res || res.ok !== true) throw new Error((res && (res.message || res.msg)) || 'Backend DEV tidak mengonfirmasi reset password.');
+          closeTeacherPasswordReset();
+          alert(res.message || 'Password guru berhasil direset pada DEV.');
+          refreshDashboard();
+        })
+        .catch(err => fail((err && err.message) || 'Reset password gagal. Periksa koneksi API DEV.'))
+        .finally(() => { button.disabled = false; button.textContent = 'Simpan Password'; });
     }
 
     function doResetStars(id) {
@@ -2798,6 +2846,23 @@ function nusaLegacyUsers(users) { return (users || []).map(u => nusaNormalizeUse
         <div class="nusa-result-stat"><strong id="nusaTotalCount">0 ⭐</strong><span>Total bintangmu</span></div>
       </div>
       <button type="button" class="nusa-result-button" onclick="closeCelebration()">🗺️ Kembali ke Peta Modul</button>
+    </div>
+  </div>
+
+
+  <div id="teacherPasswordResetModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="teacherResetTitle">
+    <div class="pin-card" style="max-width:440px;text-align:left;">
+      <h3 id="teacherResetTitle" class="section-title" style="margin:0 0 8px;">🔐 Reset Password Guru</h3>
+      <p id="teacherResetTarget" style="font-weight:700;color:var(--text-muted);margin:0 0 14px;"></p>
+      <label for="teacherResetNewPassword" style="display:block;font-size:.88rem;font-weight:800;margin-bottom:5px;">Password baru (minimal 10 karakter)</label>
+      <input id="teacherResetNewPassword" type="password" class="tactile-input" autocomplete="new-password" maxlength="128" placeholder="Masukkan password baru">
+      <label for="teacherResetConfirmPassword" style="display:block;font-size:.88rem;font-weight:800;margin:12px 0 5px;">Ulangi password baru</label>
+      <input id="teacherResetConfirmPassword" type="password" class="tactile-input" autocomplete="new-password" maxlength="128" placeholder="Ulangi password baru">
+      <p id="teacherResetError" role="alert" style="display:none;color:#C62828;font-weight:700;font-size:.88rem;margin:10px 0 0;"></p>
+      <div style="display:flex;gap:10px;margin-top:18px;">
+        <button type="button" class="tactile-btn-primary" style="flex:1;background:#8b949e;box-shadow:0 4px 0 #687078;" onclick="closeTeacherPasswordReset()">Batal</button>
+        <button type="button" id="teacherResetSubmitBtn" class="tactile-btn-primary" style="flex:1;" onclick="submitTeacherPasswordReset()">Simpan Password</button>
+      </div>
     </div>
   </div>
 
