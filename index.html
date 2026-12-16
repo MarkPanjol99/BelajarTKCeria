@@ -1824,32 +1824,30 @@
     }
 
     function refreshDashboard() {
-      // DEV fix: after an API success, currentUser can be null even when the
-      // browser still has a valid saved session. Restore it before reading role.
       const activeUser = currentUser || loadSavedSession();
       if (!activeUser || !activeUser.token || !activeUser.role) {
-        console.error('[NUSA DEV] refreshDashboard called without an active user/session.');
-        alert('Akun berhasil disimpan, tetapi sesi admin tidak ditemukan untuk memuat rekap. Silakan login ulang, lalu buka dashboard.');
+        console.error('[NUSA DEV] Rekap dibatalkan: sesi pengguna tidak ditemukan.');
+        alert('Sesi login tidak ditemukan. Silakan login ulang, lalu buka dashboard.');
         return;
       }
       if (!currentUser) currentUser = activeUser;
 
-      google.script.run
-        .withSuccessHandler(users => {
+      // Cloudflare/GitHub Pages tidak menyediakan google.script.run secara native.
+      // Gunakan bridge HTTP DEV yang sudah tersedia di bagian bawah file.
+      nusaDevCall('getDashboardData', [activeUser.role, activeUser.kelasUsia || null])
+        .then(users => {
           if (!Array.isArray(users)) {
-            console.error('[NUSA DEV] getDashboardData returned non-array:', users);
-            alert('Data rekap akun tidak dapat dibaca. Periksa respons API DEV dan sesi admin.');
-            return;
+            console.error('[NUSA DEV] Respons rekap bukan array:', users);
+            throw new Error('Respons API tidak berisi daftar akun yang valid.');
           }
           cachedDashboardUsers = users;
           renderDashboardViews(cachedDashboardUsers);
         })
-        .withFailureHandler(err => {
-          console.error('[NUSA DEV] getDashboardData failed:', err);
+        .catch(err => {
+          console.error('[NUSA DEV] Gagal memuat rekap dashboard:', err);
           const detail = (err && err.message) || String(err || 'Kesalahan tidak diketahui');
-          alert('Akun mungkin sudah tersimpan, tetapi rekap dashboard gagal dimuat.\\n\\nDetail: ' + detail);
-        })
-        .getDashboardData(activeUser.role, activeUser.kelasUsia || null);
+          alert('Rekap dashboard gagal dimuat.\n\nDetail: ' + detail + '\n\nPeriksa sesi dan respons API DEV.');
+        });
     }
 
     function renderDashboardViews(users) {
