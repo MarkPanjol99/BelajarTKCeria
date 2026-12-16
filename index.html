@@ -1814,6 +1814,9 @@
       refreshDashboard();
     }
 
+    // Shared session reference used by dashboard rendering and account forms.
+    let activeUser = currentUser || loadSavedSession();
+
     // FILTER USIA UNTUK RINGKASAN & LAPORAN DASHBOARD
     function setDashAgeFilter(age) {
       dashAgeFilter = age;
@@ -1826,7 +1829,7 @@
     function refreshDashboard() {
       // DEV fix: after an API success, currentUser can be null even when the
       // browser still has a valid saved session. Restore it before reading role.
-      const activeUser = currentUser || loadSavedSession();
+      activeUser = currentUser || loadSavedSession();
       if (!activeUser || !activeUser.token || !activeUser.role) {
         console.error('[NUSA DEV] refreshDashboard called without an active user/session.');
         alert('Akun berhasil disimpan, tetapi sesi admin tidak ditemukan untuk memuat rekap. Silakan login ulang, lalu buka dashboard.');
