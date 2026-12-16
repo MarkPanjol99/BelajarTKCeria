@@ -842,6 +842,21 @@
         grid-template-columns: 1fr;
       }
     }
+
+    /* DEV completion result: clear result card instead of browser alert */
+    .nusa-result-backdrop { display:none; position:fixed; inset:0; z-index:9999; background:rgba(18,35,48,.58); align-items:center; justify-content:center; padding:18px; }
+    .nusa-result-backdrop.active { display:flex; }
+    .nusa-result-card { width:min(420px,100%); text-align:center; background:#fffdf6; border:3px solid #f3cc61; border-radius:28px; padding:28px 22px 24px; box-shadow:0 18px 60px rgba(0,0,0,.24); animation:nusaResultPop .25s ease-out; }
+    .nusa-result-trophy { font-size:54px; line-height:1.2; margin-bottom:8px; }
+    .nusa-result-title { font-size:1.55rem; font-weight:900; color:#225b46; margin:4px 0 8px; }
+    .nusa-result-subtitle { color:#50665e; font-weight:600; margin:0 0 18px; }
+    .nusa-result-stars { font-size:2.3rem; letter-spacing:5px; color:#e6a800; margin:8px 0; }
+    .nusa-result-stats { display:flex; justify-content:center; gap:12px; margin:16px 0 22px; }
+    .nusa-result-stat { flex:1; background:#f1f8ef; border-radius:16px; padding:12px 8px; color:#285b48; }
+    .nusa-result-stat strong { display:block; font-size:1.45rem; }
+    .nusa-result-stat span { font-size:.82rem; font-weight:700; }
+    .nusa-result-button { border:0; border-radius:16px; padding:14px 20px; width:100%; font:inherit; font-weight:800; color:white; background:#267653; box-shadow:0 4px 0 #174e36; cursor:pointer; }
+    @keyframes nusaResultPop { from { opacity:0; transform:translateY(8px) scale(.96); } to { opacity:1; transform:translateY(0) scale(1); } }
   </style>
 </head>
 <body>
@@ -2658,7 +2673,7 @@
       const nama = getStudentFirstName();
       const judulModul = currentModule.judul || 'modul ini';
 
-      // Save first. Do not claim completion until the DEV API confirms persistence.
+      // Simpan progres dahulu; setelah berhasil, tampilkan hasil di dalam aplikasi.
       google.script.run
         .withSuccessHandler(res => {
           if (!res || res.ok !== true) {
@@ -2673,15 +2688,20 @@
           const totalStars = document.getElementById('totalStars');
           if (totalStars) totalStars.textContent = String(currentUser.stars);
 
-          const mascot = document.getElementById('celebrationMascot');
-          const celebrationText = document.getElementById('celebrationText');
-          const modal = document.getElementById('celebrationModal');
-          // These elements may be absent in some DEV UI versions; never let that crash saving.
-          if (mascot) mascot.innerHTML = (window.MASCOT_SVGS && MASCOT_SVGS.nusa) || '';
-          if (celebrationText) celebrationText.textContent = `Hebat sekali ${nama}! Kamu menyelesaikan ${judulModul}.`;
-          if (modal) modal.classList.add('active');
-          speak(`Hore! Selamat ${nama}, kamu hebat sekali dan mendapatkan tiga bintang!`, null, 'nusa');
-          if (!modal) alert(`Progres tersimpan! Hebat, ${nama}, kamu menyelesaikan ${judulModul}.`);
+          const title = document.getElementById('nusaResultTitle');
+          const message = document.getElementById('nusaResultMessage');
+          const earned = document.getElementById('nusaEarnedStars');
+          const earnedCount = document.getElementById('nusaEarnedCount');
+          const totalCount = document.getElementById('nusaTotalCount');
+          const overlay = document.getElementById('nusaResultOverlay');
+          if (title) title.textContent = `Hebat sekali, ${nama}!`;
+          if (message) message.textContent = `Kamu menyelesaikan ${judulModul}.`;
+          if (earned) earned.textContent = '⭐⭐⭐';
+          if (earnedCount) earnedCount.textContent = '3 ⭐';
+          if (totalCount) totalCount.textContent = `${currentUser.stars} ⭐`;
+          if (overlay) overlay.classList.add('active');
+          stopAllAudio();
+          speak(`Hore ${nama}! Kamu menyelesaikan ${judulModul} dan mendapatkan tiga bintang. Tekan kembali ke peta modul untuk melanjutkan petualangan.`, null, 'nusa');
         })
         .withFailureHandler(err => {
           const detail = (err && err.message) || String(err || 'Kesalahan tidak diketahui.');
@@ -2691,8 +2711,11 @@
     }
 
     function closeCelebration() {
+      const overlay = document.getElementById('nusaResultOverlay');
+      if (overlay) overlay.classList.remove('active');
       const modal = document.getElementById('celebrationModal');
       if (modal) modal.classList.remove('active');
+      stopAllAudio();
       handleBackToMap();
     }
   </script>
@@ -2762,6 +2785,21 @@ function nusaLegacyUsers(users) { return (users || []).map(u => nusaNormalizeUse
   window.google.script.run = makeRunner(null, null);
 })();
 </script>
+
+
+  <div id="nusaResultOverlay" class="nusa-result-backdrop" role="dialog" aria-modal="true" aria-labelledby="nusaResultTitle">
+    <div class="nusa-result-card">
+      <div class="nusa-result-trophy" aria-hidden="true">🏆</div>
+      <div class="nusa-result-title" id="nusaResultTitle">Hebat Sekali!</div>
+      <p class="nusa-result-subtitle" id="nusaResultMessage">Kamu berhasil menyelesaikan modul!</p>
+      <div class="nusa-result-stars" id="nusaEarnedStars" aria-label="3 bintang">⭐⭐⭐</div>
+      <div class="nusa-result-stats">
+        <div class="nusa-result-stat"><strong id="nusaEarnedCount">3 ⭐</strong><span>Bintang modul ini</span></div>
+        <div class="nusa-result-stat"><strong id="nusaTotalCount">0 ⭐</strong><span>Total bintangmu</span></div>
+      </div>
+      <button type="button" class="nusa-result-button" onclick="closeCelebration()">🗺️ Kembali ke Peta Modul</button>
+    </div>
+  </div>
 
 </body>
 </html>
