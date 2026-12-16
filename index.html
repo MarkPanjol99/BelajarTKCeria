@@ -1814,9 +1814,6 @@
       refreshDashboard();
     }
 
-    // Shared session reference used by dashboard rendering and account forms.
-    let activeUser = currentUser || loadSavedSession();
-
     // FILTER USIA UNTUK RINGKASAN & LAPORAN DASHBOARD
     function setDashAgeFilter(age) {
       dashAgeFilter = age;
@@ -1826,33 +1823,35 @@
       renderDashboardViews(cachedDashboardUsers);
     }
 
+    // Shared session reference for dashboard rendering and account forms.
+    // Keep this global because renderDashboardViews() and addStudent() also read it.
+    let activeUser = currentUser || loadSavedSession();
+
     function refreshDashboard() {
-      // DEV fix: after an API success, currentUser can be null even when the
-      // browser still has a valid saved session. Restore it before reading role.
       activeUser = currentUser || loadSavedSession();
       if (!activeUser || !activeUser.token || !activeUser.role) {
-        console.error('[NUSA DEV] refreshDashboard called without an active user/session.');
-        alert('Akun berhasil disimpan, tetapi sesi admin tidak ditemukan untuk memuat rekap. Silakan login ulang, lalu buka dashboard.');
+        console.error('[NUSA DEV] Rekap dibatalkan: sesi pengguna tidak ditemukan.');
+        alert('Sesi login tidak ditemukan. Silakan login ulang, lalu buka dashboard.');
         return;
       }
       if (!currentUser) currentUser = activeUser;
 
-      google.script.run
-        .withSuccessHandler(users => {
+      // Cloudflare/GitHub Pages tidak menyediakan google.script.run secara native.
+      // Gunakan bridge HTTP DEV yang sudah tersedia di bagian bawah file.
+      nusaDevCall('getDashboardData', [activeUser.role, activeUser.kelasUsia || null])
+        .then(users => {
           if (!Array.isArray(users)) {
-            console.error('[NUSA DEV] getDashboardData returned non-array:', users);
-            alert('Data rekap akun tidak dapat dibaca. Periksa respons API DEV dan sesi admin.');
-            return;
+            console.error('[NUSA DEV] Respons rekap bukan array:', users);
+            throw new Error('Respons API tidak berisi daftar akun yang valid.');
           }
           cachedDashboardUsers = users;
           renderDashboardViews(cachedDashboardUsers);
         })
-        .withFailureHandler(err => {
-          console.error('[NUSA DEV] getDashboardData failed:', err);
+        .catch(err => {
+          console.error('[NUSA DEV] Gagal memuat rekap dashboard:', err);
           const detail = (err && err.message) || String(err || 'Kesalahan tidak diketahui');
-          alert('Akun mungkin sudah tersimpan, tetapi rekap dashboard gagal dimuat.\\n\\nDetail: ' + detail);
-        })
-        .getDashboardData(activeUser.role, activeUser.kelasUsia || null);
+          alert('Rekap dashboard gagal dimuat.\n\nDetail: ' + detail + '\n\nPeriksa sesi dan respons API DEV.');
+        });
     }
 
     function renderDashboardViews(users) {
@@ -1999,23 +1998,15 @@
 
     function saveStudentTeacher(studentId) {
       const select = document.getElementById('assignTeacher_' + studentId);
-      if (!select) return alert('Pilihan guru tidak ditemukan. Muat ulang dashboard dan coba lagi.');
-      const requestedTeacherId = String(select.value || '').trim();
+      if (!select) return;
       google.script.run
         .withSuccessHandler(res => {
-          if (!res || res.ok !== true) {
-            alert('Penugasan TIDAK tersimpan.\n\nDetail: ' + ((res && (res.message || res.msg)) || 'Backend tidak mengonfirmasi penyimpanan.'));
-            return;
-          }
-          if (String(res.assignedTeacherId == null ? '' : res.assignedTeacherId) !== requestedTeacherId) {
-            alert('Backend memberi respons sukses, tetapi hasil verifikasi penugasan tidak cocok. Jangan anggap perubahan tersimpan; muat ulang dashboard dan periksa USERS.');
-            return;
-          }
-          alert(res.message || 'Penugasan guru tersimpan dan terverifikasi.');
+          if (!res || res.ok !== true) return alert((res && (res.message || res.msg)) || 'Penanggung jawab gagal diperbarui.');
+          alert(res.message || 'Guru penanggung jawab diperbarui.');
           refreshDashboard();
         })
-        .withFailureHandler(err => alert('Penugasan TIDAK tersimpan.\n\nDetail: ' + ((err && err.message) || err || 'Kesalahan API DEV.')))
-        .assignStudentTeacher({studentId:studentId,assignedTeacherId:requestedTeacherId});
+        .withFailureHandler(err => alert('Gagal menyimpan penanggung jawab: ' + ((err && err.message) || err)))
+        .assignStudentTeacher({studentId:studentId,assignedTeacherId:select.value});
     }
 
     function addStudent() {
@@ -2657,46 +2648,57 @@
       currentActivityIndex++;
       if (currentActivityIndex < currentModule.aktivitas.length) {
         renderActivity();
-      } else {
-        speechSeqId++;
-        document.getElementById('progressBar').style.width = '100%';
-        const key = `${currentUser.usia}_${currentModule.modulId}`;
-        const nama = getStudentFirstName();
-
-        // DEV PATCH: only show the reward after the backend confirms persistence.
-        google.script.run
-          .withSuccessHandler(res => {
-            if (!res || res.ok !== true) {
-              const message = (res && res.message) || 'Progres belum berhasil disimpan. Periksa koneksi lalu coba lagi.';
-              alert(message);
-              return;
-            }
-            currentUser.stars = Number(res.stars) || 0;
-            currentUser.completed = res.completed || {};
-            saveSession(currentUser);
-            const starsEl = document.getElementById('totalStars');
-            if (starsEl) starsEl.textContent = currentUser.stars;
-            document.getElementById('celebrationMascot').innerHTML = MASCOT_SVGS.nusa;
-            document.getElementById('celebrationText').textContent =
-              `Hebat sekali ${nama}! Kamu menyelesaikan ${currentModule.judul}.`;
-            document.getElementById('celebrationModal').classList.add('active');
-            speak(`Hore! Selamat ${nama}, kamu hebat sekali dan mendapatkan tiga bintang!`, null, 'nusa');
-          })
-          .withFailureHandler(err => {
-            alert('Progres belum berhasil disimpan. ' + (err && err.message ? err.message : 'Periksa koneksi lalu coba lagi.'));
-          })
-          .saveStudentProgress(currentUser.id, key);
+        return;
       }
+
+      speechSeqId++;
+      const progressBar = document.getElementById('progressBar');
+      if (progressBar) progressBar.style.width = '100%';
+      const key = `${currentUser.usia}_${currentModule.modulId}`;
+      const nama = getStudentFirstName();
+      const judulModul = currentModule.judul || 'modul ini';
+
+      // Save first. Do not claim completion until the DEV API confirms persistence.
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res || res.ok !== true) {
+            const detail = res && (res.message || res.msg || res.error);
+            alert('Progres belum berhasil disimpan. ' + (detail || 'Respons backend DEV tidak valid.'));
+            return;
+          }
+
+          currentUser.stars = Number(res.stars) || 0;
+          currentUser.completed = res.completed || {};
+          saveSession(currentUser);
+          const totalStars = document.getElementById('totalStars');
+          if (totalStars) totalStars.textContent = String(currentUser.stars);
+
+          const mascot = document.getElementById('celebrationMascot');
+          const celebrationText = document.getElementById('celebrationText');
+          const modal = document.getElementById('celebrationModal');
+          // These elements may be absent in some DEV UI versions; never let that crash saving.
+          if (mascot) mascot.innerHTML = (window.MASCOT_SVGS && MASCOT_SVGS.nusa) || '';
+          if (celebrationText) celebrationText.textContent = `Hebat sekali ${nama}! Kamu menyelesaikan ${judulModul}.`;
+          if (modal) modal.classList.add('active');
+          speak(`Hore! Selamat ${nama}, kamu hebat sekali dan mendapatkan tiga bintang!`, null, 'nusa');
+          if (!modal) alert(`Progres tersimpan! Hebat, ${nama}, kamu menyelesaikan ${judulModul}.`);
+        })
+        .withFailureHandler(err => {
+          const detail = (err && err.message) || String(err || 'Kesalahan tidak diketahui.');
+          alert('Progres belum berhasil disimpan. ' + detail);
+        })
+        .saveStudentProgress(currentUser.id, key);
     }
 
     function closeCelebration() {
-      document.getElementById('celebrationModal').classList.remove('active');
+      const modal = document.getElementById('celebrationModal');
+      if (modal) modal.classList.remove('active');
       handleBackToMap();
     }
   </script>
 
 <script>
-/* NUSA DEV GitHub/Cloudflare bridge. DEV candidate build: 2026-12-16-assignment-persistence-verify. DEV ONLY; verify API deployment before testing. */
+/* NUSA DEV GitHub/Cloudflare bridge. Index repair build: 2026-12-15-account-create-role-fix. Keep DEV-only API URL below. */
 const NUSA_DEV_API_URL = 'https://script.google.com/macros/s/AKfycbzGMD9LD8E2EUfIUgcltTjqfriEiLqSVn0YDCaZE0puUZ44X-3FAEIFjpLMoaiDWplblw/exec';
 function nusaDevCall(action, args) {
   if (action === 'synthesizeSpeechCloud') return Promise.resolve({ok:false,message:'Gunakan suara perangkat.'});
