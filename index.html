@@ -1,0 +1,2705 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+  <title>Petualangan Belajar di TK Ceria Bersama NUSA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --outer-sage: #C4D7CE;
+      --frame-teal: #83B1A2;
+      --canvas-cream: #F6F4EC;
+      --sidebar-bg: #EFECE2;
+      --card-white: #FCFBF7;
+      --soft-blue: #6EA4D8;
+      --soft-blue-bg: #DCEAF7;
+      --pastel-peach: #F6DFD2;
+      --pastel-peach-pill: #DF8A72;
+      --pastel-yellow: #F7ECCD;
+      --pastel-yellow-pill: #E4C16B;
+      --pastel-mint: #DDF0E4;
+      --pastel-mint-pill: #71B48D;
+      --pastel-sky: #DCEAF7;
+      --pastel-sky-pill: #6EA4D8;
+      --text-charcoal: #374147;
+      --text-muted: #768087;
+      --clay-shadow: 0 6px 14px rgba(55, 65, 71, 0.06), inset 0 2px 2px rgba(255, 255, 255, 0.9);
+      --clay-btn-shadow: 0 4px 0 rgba(55, 65, 71, 0.12), inset 0 2px 2px rgba(255, 255, 255, 0.85);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: pan-y manipulation;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    h1, h2, h3, .font-display, .option-label, .key-btn, .trail-title {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      overscroll-behavior: none;
+      touch-action: pan-y;
+      min-height: 100vh;
+      color: var(--text-charcoal);
+      background: linear-gradient(145deg, #D5E3DC 0%, #B7CEC3 100%);
+    }
+
+    .tablet-shell {
+      max-width: 1180px;
+      min-height: calc(100vh - 24px);
+      margin: 12px auto;
+      background: var(--canvas-cream);
+      border-radius: 34px;
+      border: 9px solid var(--frame-teal);
+      box-shadow: 0 20px 45px rgba(38, 56, 50, 0.22), inset 0 0 0 3px #E6E2D5;
+      display: flex;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .left-sidebar {
+      width: 185px;
+      background: var(--sidebar-bg);
+      border-right: 2px solid #E3DFD2;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .sidebar-logo-box {
+      background: #FCFBF7;
+      border-radius: 24px;
+      padding: 14px 10px;
+      text-align: center;
+      box-shadow: var(--clay-shadow);
+      border: 2px solid #E6E2D5;
+      margin-bottom: 18px;
+      cursor: pointer;
+    }
+
+    .sidebar-logo-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #49796B;
+      margin-top: 4px;
+    }
+
+    .sidebar-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .snav-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      border: 1.5px solid #E4E0D3;
+      background: var(--card-white);
+      color: var(--text-charcoal);
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--clay-shadow);
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+      text-align: left;
+    }
+    .snav-btn:active { transform: scale(0.97); }
+
+    .snav-btn.active {
+      background: var(--soft-blue);
+      color: #FFFFFF;
+      border-color: #5A8EC2;
+      box-shadow: 0 5px 12px rgba(110, 164, 216, 0.35), inset 0 2px 2px rgba(255,255,255,0.4);
+    }
+
+    .snav-btn.snav-sound {
+      background: #F7ECCD;
+      border-color: #E7D49E;
+      color: #7C5C14;
+    }
+
+    .snav-btn.snav-mic.mic-active {
+      background: #E57373;
+      border-color: #D32F2F;
+      color: #FFF;
+    }
+
+    .snav-btn.snav-logout {
+      background: #F9E5E2;
+      border-color: #ECC8C3;
+      color: #9E3B33;
+      margin-top: 12px;
+    }
+
+    .snav-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(110, 164, 216, 0.16);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .snav-btn.active .snav-icon { background: rgba(255, 255, 255, 0.25); }
+
+    .main-workspace {
+      flex: 1;
+      padding: 24px 26px 40px;
+      overflow-y: auto;
+      max-height: calc(100vh - 42px);
+      position: relative;
+    }
+
+    .workspace-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .greeting-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--text-charcoal);
+      margin: 0;
+      line-height: 1.22;
+    }
+
+    .greeting-sub {
+      margin: 4px 0 0;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .search-pill-box {
+      background: var(--card-white);
+      border: 2px solid #E5E1D4;
+      border-radius: 20px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--clay-shadow);
+      min-width: 220px;
+    }
+
+    .search-pill-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-charcoal);
+      width: 100%;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .star-pill-top {
+      background: var(--pastel-yellow);
+      border: 2px solid #E8D59E;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: 800;
+      color: #8A6616;
+      box-shadow: var(--clay-shadow);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 1rem;
+    }
+
+    .avatar-badge-top {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--pastel-peach);
+      border: 3px solid #FFF;
+      box-shadow: var(--clay-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      position: relative;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeSoft 0.25s ease;
+    }
+    .screen.active { display: block; }
+
+    @keyframes fadeSoft {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .clay-section-card {
+      background: var(--card-white);
+      border-radius: 26px;
+      padding: 20px 22px;
+      border: 2px solid #E6E2D6;
+      box-shadow: var(--clay-shadow);
+      margin-bottom: 20px;
+    }
+
+    .section-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-charcoal);
+      margin: 0;
+    }
+
+    .age-filter-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .clay-pill {
+      padding: 7px 15px;
+      border-radius: 14px;
+      border: 1.5px solid #DFDBD0;
+      background: #F4F1E8;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .clay-pill.active {
+      background: var(--soft-blue);
+      color: #FFF;
+      border-color: #5A8EC2;
+    }
+
+    .pastel-student-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 16px;
+    }
+
+    .pastel-student-card {
+      border-radius: 24px;
+      padding: 18px 14px;
+      text-align: center;
+      box-shadow: var(--clay-shadow);
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    .pastel-student-card:hover { transform: translateY(-3px); }
+    .pastel-student-card:active { transform: scale(0.97); }
+
+    .tone-0 { background: var(--pastel-peach); }
+    .tone-0 .avatar-medallion { border-color: #E3967E; background: #FCECE4; }
+    .tone-0 .status-pill { background: var(--pastel-peach-pill); color: #FFF; }
+
+    .tone-1 { background: var(--pastel-yellow); }
+    .tone-1 .avatar-medallion { border-color: #E5C267; background: #FCF6E3; }
+    .tone-1 .status-pill { background: var(--pastel-yellow-pill); color: #5C4308; }
+
+    .tone-2 { background: var(--pastel-mint); }
+    .tone-2 .avatar-medallion { border-color: #79B794; background: #ECF7F0; }
+    .tone-2 .status-pill { background: var(--pastel-mint-pill); color: #FFF; }
+
+    .tone-3 { background: var(--pastel-sky); }
+    .tone-3 .avatar-medallion { border-color: #74A6D6; background: #ECF4FC; }
+    .tone-3 .status-pill { background: var(--pastel-sky-pill); color: #FFF; }
+
+    .avatar-medallion {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      border: 4px solid #FFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.9rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    }
+
+    .pcard-name {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-charcoal);
+    }
+
+    .status-pill {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 5px 12px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+    }
+
+    .dash-top-split {
+      display: grid;
+      grid-template-columns: 2.1fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .donut-card {
+      background: var(--pastel-sky);
+      border-radius: 26px;
+      padding: 18px 20px;
+      border: 2px solid #CDE0F2;
+      box-shadow: var(--clay-shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .donut-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 10px 0;
+    }
+
+    .donut-ring {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: conic-gradient(var(--soft-blue) var(--pct, 76%), #CBDCEB 0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.08);
+    }
+
+    .donut-hole {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--pastel-sky);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-charcoal);
+    }
+
+    .dash-bottom-split {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 18px;
+    }
+
+    .attention-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #F6F4EC;
+      border-radius: 18px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      border: 1.5px solid #E6E2D5;
+      gap: 10px;
+    }
+
+    .form-grid-compact {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .tactile-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 2px solid #DFDBD0;
+      background: #FCFBF7;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-charcoal);
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .tactile-btn-primary {
+      min-height: 46px;
+      padding: 0 18px;
+      border-radius: 15px;
+      border: none;
+      background: var(--soft-blue);
+      color: #FFF;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      box-shadow: 0 4px 0 #4F83B6;
+      cursor: pointer;
+    }
+    .tactile-btn-primary:active { transform: translateY(2px); box-shadow: 0 2px 0 #4F83B6; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.92rem; }
+    th, td { padding: 10px 8px; border-bottom: 1.5px solid #EAE6DA; text-align: left; }
+    th { color: var(--text-muted); font-weight: 800; font-size: 0.82rem; }
+
+    .btn-mini {
+      padding: 5px 10px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .journey-summary-card {
+      background: linear-gradient(135deg, var(--pastel-sky) 0%, var(--pastel-mint) 100%);
+      border-radius: 26px;
+      padding: 18px 22px;
+      border: 2px solid #CFE3DC;
+      box-shadow: var(--clay-shadow);
+      margin-bottom: 22px;
+    }
+
+    .journey-track {
+      height: 14px;
+      background: rgba(255,255,255,0.75);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 10px;
+      padding: 2px;
+    }
+    .journey-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #6EA4D8, #71B48D, #E4C16B);
+      transition: width 0.4s ease;
+    }
+
+    .adventure-grid-20 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 16px;
+    }
+
+    .pos-card {
+      background: var(--card-white);
+      border-radius: 24px;
+      padding: 16px;
+      border: 2.5px solid #E5E1D4;
+      box-shadow: var(--clay-shadow);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.14s ease;
+    }
+    .pos-card:hover { transform: translateY(-3px); }
+    .pos-card:active { transform: scale(0.97); }
+
+    .pos-card.done {
+      background: var(--pastel-yellow);
+      border-color: #E7D093;
+    }
+
+    .pos-card.next-target {
+      background: var(--pastel-peach);
+      border-color: #E59B84;
+      animation: softPulse 2s infinite;
+    }
+
+    @keyframes softPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+
+    .pos-icon-tile {
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      background: #F3F0E6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      flex-shrink: 0;
+      border: 2px solid #FFF;
+    }
+    .pos-card.done .pos-icon-tile { background: #FDF6DF; }
+    .pos-card.next-target .pos-icon-tile { background: #FCECE4; }
+
+    .game-progress-bg {
+      background: #E8E4D8;
+      height: 16px;
+      border-radius: 12px;
+      padding: 3px;
+      margin-bottom: 16px;
+    }
+    .game-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #6EA4D8, #71B48D);
+      transition: width 0.35s ease;
+    }
+
+    .guide-speech-card {
+      background: var(--card-white);
+      border-radius: 26px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border: 2px solid #E5E1D4;
+      box-shadow: var(--clay-shadow);
+      margin-bottom: 14px;
+    }
+
+    .voice-bar {
+      background: var(--card-white);
+      border-radius: 18px;
+      padding: 10px 16px;
+      margin-bottom: 18px;
+      border: 2px solid #E5E1D4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .voice-bar.listening { background: #FCEAE8; border-color: #E28D84; }
+    .voice-bar.speaking { background: var(--pastel-sky); border-color: #B4D2EE; }
+    .voice-bar.praise { background: var(--pastel-mint); border-color: #9ED1B3; }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+    }
+
+    .option-card {
+      background: var(--card-white);
+      border-radius: 26px;
+      padding: 20px 14px 16px;
+      text-align: center;
+      border: 2.5px solid #E5E1D4;
+      box-shadow: var(--clay-shadow);
+      cursor: pointer;
+      min-height: 155px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.14s ease;
+    }
+    .option-card:active { transform: scale(0.96); }
+    .option-card.reading-highlight {
+      border-color: var(--soft-blue);
+      background: var(--pastel-sky);
+      transform: scale(1.03);
+    }
+    .option-card.correct {
+      border-color: #71B48D;
+      background: var(--pastel-mint);
+    }
+    .option-card.soft-wrong {
+      border-color: #E4C16B;
+      background: var(--pastel-yellow);
+    }
+
+    .option-num-badge {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--pastel-sky);
+      color: #3B6E9C;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .option-visual { font-size: 3.4rem; margin-bottom: 8px; }
+    .option-visual img { width: 92px; height: 92px; object-fit: contain; }
+    .option-label { font-size: 1.2rem; font-weight: 600; }
+
+    .counting-stage {
+      background: var(--card-white);
+      border-radius: 24px;
+      padding: 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      font-size: 2.9rem;
+      border: 2.5px dashed #B5C9D8;
+    }
+
+    .match-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .match-col { display: flex; flex-direction: column; gap: 12px; }
+    .match-item {
+      background: var(--card-white);
+      border-radius: 20px;
+      padding: 14px;
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 700;
+      border: 2.5px solid #E5E1D4;
+      box-shadow: var(--clay-shadow);
+      cursor: pointer;
+    }
+    .match-item.selected { border-color: var(--soft-blue); background: var(--pastel-sky); }
+    .match-item.matched { border-color: #71B48D; background: var(--pastel-mint); opacity: 0.7; pointer-events: none; }
+
+    .puzzle-grid {
+      display: grid;
+      gap: 10px;
+      max-width: 340px;
+      margin: 0 auto;
+      background: var(--card-white);
+      padding: 14px;
+      border-radius: 26px;
+      border: 2.5px solid #E5E1D4;
+      box-shadow: var(--clay-shadow);
+    }
+    .puzzle-tile {
+      aspect-ratio: 1;
+      border-radius: 18px;
+      background: var(--pastel-sky);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.1rem;
+      font-weight: 700;
+      border: 2px solid #FFF;
+      cursor: pointer;
+    }
+    .puzzle-tile.selected { border-color: var(--pastel-peach-pill); background: var(--pastel-peach); transform: scale(0.95); }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(55, 65, 71, 0.52);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-overlay.active { display: flex; }
+
+    .pin-card {
+      background: var(--canvas-cream);
+      border-radius: 32px;
+      padding: 24px 20px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      border: 6px solid var(--frame-teal);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+
+    .pin-slots-6 {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin: 14px 0 16px;
+    }
+
+    .pin-slot {
+      aspect-ratio: 1;
+      border-radius: 14px;
+      background: var(--card-white);
+      border: 2.5px solid #D8D3C5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #D99B26;
+    }
+    .pin-slot.filled {
+      border-color: var(--soft-blue);
+      background: var(--pastel-sky);
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 310px;
+      margin: 0 auto;
+    }
+
+    .key-btn {
+      height: 56px;
+      border-radius: 16px;
+      border: 2px solid #E5E1D4;
+      background: var(--card-white);
+      font-size: 1.55rem;
+      font-weight: 600;
+      color: var(--text-charcoal);
+      box-shadow: var(--clay-btn-shadow);
+      cursor: pointer;
+    }
+    .key-btn:active { transform: translateY(2px); }
+    .key-btn.key-del { background: var(--pastel-yellow); color: #7C5C14; font-size: 1rem; }
+    .key-btn.key-go { background: var(--pastel-mint-pill); color: #FFF; font-size: 1.15rem; }
+
+    @media (max-width: 780px) {
+      .tablet-shell {
+        flex-direction: column-reverse;
+        margin: 0;
+        min-height: 100vh;
+        border-radius: 0;
+        border-width: 5px;
+      }
+      .left-sidebar {
+        width: 100%;
+        flex-direction: row;
+        padding: 8px 10px;
+        border-right: none;
+        border-top: 2px solid #E3DFD2;
+        position: sticky;
+        bottom: 0;
+      }
+      .sidebar-logo-box { display: none; }
+      .sidebar-menu {
+        flex-direction: row;
+        justify-content: space-around;
+        gap: 6px;
+      }
+      .snav-btn {
+        flex-direction: column;
+        justify-content: center;
+        padding: 6px 4px;
+        font-size: 0.74rem;
+        gap: 3px;
+        min-height: 52px;
+      }
+      .snav-btn.snav-logout { margin-top: 0; }
+      .main-workspace {
+        max-height: none;
+        padding: 18px 14px 90px;
+      }
+      .dash-top-split, .dash-bottom-split {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="tablet-shell">
+    <!-- ================= LEFT SIDEBAR ================= -->
+    <aside class="left-sidebar">
+      <div>
+        <div class="sidebar-logo-box" onclick="navBrandClick()">
+          <div id="sidebarMascotLogo"></div>
+          <div class="sidebar-logo-title">TK Ceria • NUSA</div>
+        </div>
+
+        <!-- MENU SAAT BELUM LOGIN -->
+        <div class="sidebar-menu" id="snavGuest">
+          <button class="snav-btn active" id="snavTabSiswa" onclick="switchLoginTab('siswa')">
+            <span class="snav-icon">🎒</span>
+            <span>Masuk Siswa</span>
+          </button>
+          <button class="snav-btn" id="snavTabStaff" onclick="switchLoginTab('staff')">
+            <span class="snav-icon">👩‍🏫</span>
+            <span>Guru & Admin</span>
+          </button>
+        </div>
+
+        <!-- MENU SAAT SISWA LOGIN -->
+        <div class="sidebar-menu" id="snavStudent" style="display:none;">
+          <button class="snav-btn active" id="snavMap" onclick="handleBackToMap()">
+            <span class="snav-icon">🗺️</span>
+            <span>Peta Modul</span>
+          </button>
+          <button class="snav-btn snav-sound" onclick="repeatFullPrompt()">
+            <span class="snav-icon">🔊</span>
+            <span>Ulang Suara</span>
+          </button>
+          <button class="snav-btn snav-mic" id="snavMicBtn" onclick="toggleManualMic()" style="display:none;">
+            <span class="snav-icon">🎙️</span>
+            <span id="snavMicLabel">Jawab Suara</span>
+          </button>
+          <button class="snav-btn snav-logout" onclick="logoutUser()">
+            <span class="snav-icon">🚪</span>
+            <span>Keluar</span>
+          </button>
+        </div>
+
+        <!-- MENU SAAT GURU / ADMIN LOGIN -->
+        <div class="sidebar-menu" id="snavStaff" style="display:none;">
+          <button class="snav-btn active" onclick="scrollToDash('dashOverviewAnchor')">
+            <span class="snav-icon">🏠</span>
+            <span>Beranda</span>
+          </button>
+          <button class="snav-btn" onclick="scrollToDash('dashAddAnchor')">
+            <span class="snav-icon">➕</span>
+            <span>Tambah Akun</span>
+          </button>
+          <button class="snav-btn" onclick="scrollToDash('dashTableAnchor')">
+            <span class="snav-icon">📊</span>
+            <span>Laporan PIN</span>
+          </button>
+          <button class="snav-btn snav-logout" onclick="logoutUser()">
+            <span class="snav-icon">🚪</span>
+            <span>Keluar</span>
+          </button>
+        </div>
+      </div>
+
+      <div style="font-size:0.75rem; color:var(--text-muted); text-align:center; font-weight:700;">
+        TK Ceria • 60 Modul
+      </div>
+    </aside>
+
+    <!-- ================= MAIN WORKSPACE ================= -->
+    <main class="main-workspace">
+      <header class="workspace-header">
+        <div>
+          <h1 class="greeting-title" id="mainGreetingTitle">Petualangan Belajar di TK Ceria Bersama NUSA</h1>
+          <p class="greeting-sub" id="mainGreetingSub">Masukkan username dan PIN untuk memulai petualangan hari ini.</p>
+        </div>
+
+        <div class="header-actions">
+          <div class="search-pill-box" id="headerSearchBox">
+            <span>🔍</span>
+            <input type="text" id="globalSearchInput" placeholder="Cari nama siswa..." oninput="handleGlobalSearch(this.value)">
+          </div>
+          <div class="star-pill-top" id="headerStarBadge" style="display:none;">
+            ⭐ <span id="totalStars">0</span>
+          </div>
+          <div class="avatar-badge-top" id="headerAvatarBadge">🐲</div>
+        </div>
+      </header>
+
+      <!-- ================= SCREEN 1: LOGIN SISWA & STAFF ================= -->
+      <div id="screenLogin" class="screen active">
+        <div id="panelSiswa">
+          <div class="clay-section-card" style="max-width:440px; margin:20px auto;">
+            <h2 class="section-title" style="text-align:center; margin-bottom:8px;">Masuk Petualangan Belajar</h2>
+            <p style="text-align:center;color:var(--text-muted);font-weight:600;margin:0 0 16px;">Masukkan username dan PIN dari guru. Modul terbuka otomatis sesuai usia akunmu.</p>
+            <div style="margin-bottom:12px;">
+              <label for="childUsername" style="display:block;font-size:.88rem;font-weight:700;margin-bottom:5px;">Username anak</label>
+              <input type="text" id="childUsername" class="tactile-input" autocomplete="username" placeholder="Username dari guru" maxlength="40">
+            </div>
+            <div style="margin-bottom:12px;">
+              <label for="childPin" style="display:block;font-size:.88rem;font-weight:700;margin-bottom:5px;">PIN (4–8 angka)</label>
+              <input type="password" id="childPin" class="tactile-input" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" placeholder="Masukkan PIN" maxlength="8">
+            </div>
+            <p id="childLoginError" style="color:#C62828;font-weight:700;font-size:.88rem;display:none;"></p>
+            <button class="tactile-btn-primary" style="width:100%;" onclick="submitChildLogin()">Mulai Belajar 🚀</button>
+          </div>
+        </div>
+        <div id="panelStaff" style="display:none;">
+          <div class="clay-section-card" style="max-width:440px; margin:20px auto;">
+            <h2 class="section-title" style="text-align:center; margin-bottom:16px;">Login Guru & Kepala Sekolah</h2>
+            <div style="margin-bottom:12px;">
+              <label style="display:block; font-size:0.88rem; font-weight:700; margin-bottom:5px;">Username</label>
+              <input type="text" id="staffUsername" class="tactile-input" placeholder="admin / guru4 / guru5 / guru6">
+            </div>
+            <div style="margin-bottom:14px;">
+              <label style="display:block; font-size:0.88rem; font-weight:700; margin-bottom:5px;">Password</label>
+              <input type="password" id="staffPassword" class="tactile-input" placeholder="Masukkan password">
+            </div>
+            <p id="staffError" style="color:#C62828; font-weight:700; font-size:0.88rem; display:none;"></p>
+            <button class="tactile-btn-primary" style="width:100%;" onclick="submitStaffLogin()">Masuk Dashboard Kelas</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= SCREEN 2: DASHBOARD GURU & ADMIN ================= -->
+      <div id="screenDashboard" class="screen">
+        <!-- FILTER USIA GLOBAL UNTUK RINGKASAN & LAPORAN -->
+        <div class="clay-section-card" style="padding:14px 20px; margin-bottom:18px;">
+          <div class="section-header-row" style="margin-bottom:0;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:1.2rem;">🎯</span>
+              <span class="section-title" style="font-size:1.08rem;">Filter Kelompok Usia (Ringkasan & Laporan):</span>
+            </div>
+            <div class="age-filter-row" id="dashAgeFilterBar">
+              <button class="clay-pill dash-age-pill active" data-age="all" onclick="setDashAgeFilter('all')">Semua Usia</button>
+              <button class="clay-pill dash-age-pill" data-age="4" onclick="setDashAgeFilter('4')">Usia 4 Th</button>
+              <button class="clay-pill dash-age-pill" data-age="5" onclick="setDashAgeFilter('5')">Usia 5 Th</button>
+              <button class="clay-pill dash-age-pill" data-age="6" onclick="setDashAgeFilter('6')">Usia 6 Th</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-top-split" id="dashOverviewAnchor">
+          <div class="clay-section-card" style="margin-bottom:0;">
+            <div class="section-header-row">
+              <h2 class="section-title">Ringkasan Kelas TK Ceria</h2>
+              <span style="font-size:0.85rem; font-weight:700; color:var(--text-muted);" id="dashClassLabel">Semua Kelompok Usia</span>
+            </div>
+            <div class="pastel-student-grid" id="dashOverviewCards" style="grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));"></div>
+          </div>
+
+          <div class="donut-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3 class="section-title" style="font-size:1.1rem;">Progres Kelas</h3>
+              <span style="background:#FCFBF7; padding:3px 10px; border-radius:10px; font-size:0.78rem; font-weight:700;">20 Modul</span>
+            </div>
+            <div class="donut-row">
+              <div class="donut-ring" id="dashDonutRing" style="--pct: 0%;">
+                <div class="donut-hole" id="dashDonutPct">0%</div>
+              </div>
+              <div>
+                <div style="font-weight:800; font-size:1rem;">Rata-rata Selesai</div>
+                <div style="font-size:0.85rem; color:#4D759A; font-weight:700;" id="dashTotalStarsInfo">⭐ 0 Total Bintang</div>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.85rem; font-weight:700; color:#3D668C;">
+              <span id="dashStudentCountLabel">👥 0 Siswa</span>
+              <span>Aktif Belajar</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-bottom-split" style="margin-bottom:20px;">
+          <div class="clay-section-card" style="margin-bottom:0;">
+            <h3 class="section-title" style="margin-bottom:12px;">Siswa Perlu Pendampingan</h3>
+            <div id="dashAttentionList"></div>
+          </div>
+
+          <div class="clay-section-card" style="margin-bottom:0;" id="dashAddAnchor">
+            <h3 class="section-title" style="margin-bottom:4px;">➕ Tambah Akun Siswa (PIN 6 Angka)</h3>
+            <p style="margin:0 0 12px; font-size:0.84rem; color:var(--text-muted); font-weight:600;">Siswa masuk menggunakan kartu nama & PIN 6 digit.</p>
+            <div class="form-grid-compact">
+              <div>
+                <label style="font-size:0.8rem; font-weight:700;">Nama Siswa</label>
+                <input type="text" id="newSiswaNama" class="tactile-input" placeholder="Contoh: Rafi">
+              </div>
+              <div>
+                <label style="font-size:0.8rem; font-weight:700;">Usia</label>
+                <select id="newSiswaUsia" class="tactile-input">
+                  <option value="4">4 Tahun</option>
+                  <option value="5">5 Tahun</option>
+                  <option value="6">6 Tahun</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.8rem; font-weight:700;">Karakter</label>
+                <select id="newSiswaAvatar" class="tactile-input">
+                  <option value="🐰">🐰 Kelinci</option>
+                  <option value="🦁">🦁 Singa</option>
+                  <option value="🐱">🐱 Kucing</option>
+                  <option value="🐼">🐼 Panda</option>
+                  <option value="🦊">🦊 Rubah</option>
+                  <option value="🐲">🐲 Naga NUSA</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.8rem; font-weight:700;">PIN (6 Angka)</label>
+                <input type="text" id="newSiswaPin" class="tactile-input" maxlength="6" inputmode="numeric" value="123456">
+              </div>
+              <button class="tactile-btn-primary" onclick="addStudent()">Simpan</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="clay-section-card" id="adminOnlyStaffBox" style="display:none;">
+          <h3 class="section-title" style="margin-bottom:10px;">👩‍🏫 Tambah Akun Guru Kelas (Khusus Admin)</h3>
+          <div class="form-grid-compact">
+            <div>
+              <label style="font-size:0.8rem; font-weight:700;">Nama Guru</label>
+              <input type="text" id="newGuruNama" class="tactile-input" placeholder="Bu Ani">
+            </div>
+            <div>
+              <label style="font-size:0.8rem; font-weight:700;">Kelas Usia</label>
+              <select id="newGuruKelasUsia" class="tactile-input">
+                <option value="4">4 Tahun</option>
+                <option value="5">5 Tahun</option>
+                <option value="6">6 Tahun</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.8rem; font-weight:700;">Username</label>
+              <input type="text" id="newGuruUser" class="tactile-input" placeholder="buani">
+            </div>
+            <div>
+              <label style="font-size:0.8rem; font-weight:700;">Password</label>
+              <input type="text" id="newGuruPass" class="tactile-input" placeholder="guru123">
+            </div>
+            <button class="tactile-btn-primary" onclick="addTeacher()">Tambah Guru</button>
+          </div>
+        </div>
+
+        <!-- TABEL LAPORAN BINTANG & PIN SISWA -->
+        <div class="clay-section-card" id="dashTableAnchor">
+          <div class="section-header-row">
+            <h3 class="section-title">📊 Laporan Bintang & PIN Siswa</h3>
+            <span style="font-size:0.85rem; font-weight:700; color:var(--text-muted);" id="dashReportFilterLabel">Menampilkan: Semua Usia</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Siswa</th>
+                  <th>Usia</th>
+                  <th>PIN (6 Digit)</th>
+                  <th>Bintang</th>
+                  <th>Modul Selesai</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="studentTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="clay-section-card" id="adminTeacherListBox" style="display:none;">
+          <h3 class="section-title">👥 Daftar Akun Guru & Admin</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Nama</th>
+                <th>Peran & Kelas</th>
+                <th>Username</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="staffTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ================= SCREEN 3: PETA PETUALANGAN SISWA (20 PULAU) ================= -->
+      <div id="screenMap" class="screen">
+        <div class="journey-summary-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h2 class="section-title" id="mapTitle">Petualangan Belajar di TK Ceria Bersama NUSA</h2>
+              <p style="margin:2px 0 0; font-size:0.92rem; font-weight:600; color:#4A6860;" id="mapProgressText">🏆 0 dari 20 Pulau Selesai</p>
+            </div>
+            <div style="font-family:'Fredoka',sans-serif; font-size:1.35rem; font-weight:700; color:#3B6E9C;" id="mapProgressPercent">0%</div>
+          </div>
+          <div class="journey-track">
+            <div class="journey-fill" id="mapJourneyFill"></div>
+          </div>
+        </div>
+
+        <div id="adventurePath" class="adventure-grid-20"></div>
+      </div>
+
+      <!-- ================= SCREEN 4: ARENA PERMAINAN ================= -->
+      <div id="screenGame" class="screen">
+        <div class="game-progress-bg">
+          <div id="progressBar" class="game-progress-fill"></div>
+        </div>
+        <div class="guide-speech-card">
+          <div id="guideAvatar" style="width:72px; height:72px; border-radius:50%; background:var(--pastel-mint); display:flex; align-items:center; justify-content:center; flex-shrink:0; border:3px solid #FFF;"></div>
+          <div style="flex:1;">
+            <div id="guideName" style="font-size:0.86rem; color:var(--soft-blue); font-weight:800; text-transform:uppercase;">NUSA berkata:</div>
+            <div id="questionText" style="font-size:1.15rem; font-weight:700; margin-top:4px; line-height:1.38;">...</div>
+          </div>
+          <button class="tactile-btn-primary" style="min-width:56px; font-size:1.4rem;" onclick="repeatFullPrompt()">🔊</button>
+        </div>
+
+        <div class="voice-bar" id="voiceStatusBar">
+          <div id="voiceStatusText" style="font-weight:700; font-size:0.95rem;">🔊 Membacakan soal & pilihan...</div>
+          <div style="background:#EFECE2; padding:4px 12px; border-radius:12px; font-size:0.84rem; font-weight:700;" id="voiceHeardPill">🎙️ Siap mendengar</div>
+        </div>
+
+        <div id="gameStage"></div>
+      </div>
+    </main>
+  </div>
+
+
+  <script>
+    // Dataset modul dimuat dari file .js yang berada satu folder dengan index.html di GitHub Pages.
+    const DATA_USIA_4 = [];
+    const DATA_USIA_5 = [];
+    const DATA_USIA_6 = [];
+    window.DATA_USIA_4 = DATA_USIA_4;
+    window.DATA_USIA_5 = DATA_USIA_5;
+    window.DATA_USIA_6 = DATA_USIA_6;
+    const NUSA_AGE_MODULES_LOADED = new Set();
+    const NUSA_AGE_MODULES_LOADING = new Map();
+  </script>
+
+  <script>
+    // PENGUNCI ANTI-ZOOM 2 JARI & DOUBLE TAP
+    document.addEventListener('touchstart', function(e) {
+      if (e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+
+    document.addEventListener('touchmove', function(e) {
+      if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault();
+    }, { passive: false });
+
+    document.addEventListener('gesturestart', function(e) { e.preventDefault(); }, { passive: false });
+    document.addEventListener('gesturechange', function(e) { e.preventDefault(); }, { passive: false });
+
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', function(e) {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300) e.preventDefault();
+      lastTouchEnd = now;
+    }, { passive: false });
+
+    const MASCOT_SVGS = {
+      elena: `<svg width="60" height="60" viewBox="0 0 100 100">
+        <circle cx="50" cy="52" r="42" fill="#F6DFD2"/>
+        <path d="M18 55 Q18 18 50 18 Q82 18 82 55 L86 85 Q50 95 14 85 Z" fill="#DF8A72"/>
+        <circle cx="50" cy="50" r="24" fill="#FFE4C4"/>
+        <circle cx="42" cy="48" r="3.5" fill="#374147"/>
+        <circle cx="58" cy="48" r="3.5" fill="#374147"/>
+        <path d="M43 57 Q50 64 57 57" stroke="#9E3B33" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>`,
+      syihab: `<svg width="60" height="60" viewBox="0 0 100 100">
+        <circle cx="50" cy="52" r="42" fill="#DCEAF7"/>
+        <circle cx="50" cy="54" r="25" fill="#FFE4C4"/>
+        <path d="M27 38 Q50 22 73 38 L70 26 Q50 16 30 26 Z" fill="#374147"/>
+        <circle cx="42" cy="52" r="3.5" fill="#374147"/>
+        <circle cx="58" cy="52" r="3.5" fill="#374147"/>
+        <path d="M43 61 Q50 68 57 61" stroke="#3B6E9C" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>`,
+      nusa: `<svg width="60" height="60" viewBox="0 0 100 100">
+        <circle cx="50" cy="52" r="42" fill="#DDF0E4"/>
+        <polygon points="50,10 43,24 57,24" fill="#E4C16B"/>
+        <polygon points="34,16 30,28 42,25" fill="#E4C16B"/>
+        <polygon points="66,16 58,25 70,28" fill="#E4C16B"/>
+        <ellipse cx="50" cy="54" rx="28" ry="24" fill="#71B48D"/>
+        <ellipse cx="50" cy="60" rx="20" ry="13" fill="#DDF0E4"/>
+        <circle cx="40" cy="46" r="4" fill="#374147"/>
+        <circle cx="60" cy="46" r="4" fill="#374147"/>
+        <path d="M42 64 Q50 70 58 64" stroke="#2D5E43" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>`
+    };
+
+    const GUIDES = {
+      elena: { name: 'Elena', emoji: '👧', svg: MASCOT_SVGS.elena },
+      syihab: { name: 'Syihab', emoji: '👦', svg: MASCOT_SVGS.syihab },
+      nusa: { name: 'NUSA', emoji: '🐲', svg: MASCOT_SVGS.nusa }
+    };
+
+    const SESSION_STORAGE_KEY = 'tk_esn_session_v1';
+
+    function saveSession(userObj) {
+      try { if (userObj) localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(userObj)); } catch (e) {}
+    }
+
+    function loadSavedSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    function clearSavedSession() {
+      try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (e) {}
+    }
+
+    let currentUser = null;
+    let cachedStudents = [];
+    let cachedDashboardUsers = [];
+    let currentAgeFilter = 'all';
+    let dashAgeFilter = 'all';
+    let searchKeyword = '';
+    let pendingStudent = null;
+    let enteredPin = '';
+    let currentModule = null;
+    let currentActivityIndex = 0;
+    let currentSpeechText = '';
+    let currentGuideRole = 'nusa';
+    let isLocked = false;
+    let speechSeqId = 0;
+
+    // =========================================================================
+    // MESIN AUDIO NATURAL INDONESIA + FALLBACK NEURAL BROWSER
+    // =========================================================================
+    let activeAudioObj = null;
+    const clientAudioCache = {};
+    let selectedIndoVoice = null;
+
+    function loadBestIndonesianVoice() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      const indoVoices = voices.filter(v =>
+        v.lang.toLowerCase().includes('id-id') ||
+        v.lang.toLowerCase().includes('id_id') ||
+        v.name.toLowerCase().includes('indonesia')
+      );
+      const priority = ['gadis', 'google bahasa', 'damayanti', 'natural', 'neural', 'online'];
+      for (const kw of priority) {
+        const found = indoVoices.find(v => v.name.toLowerCase().includes(kw));
+        if (found) { selectedIndoVoice = found; return; }
+      }
+      if (indoVoices.length > 0) selectedIndoVoice = indoVoices[0];
+    }
+
+    if ('speechSynthesis' in window) {
+      loadBestIndonesianVoice();
+      window.speechSynthesis.onvoiceschanged = loadBestIndonesianVoice;
+    }
+
+    function stopAllAudio() {
+      if (activeAudioObj) {
+        try {
+          activeAudioObj.pause();
+          activeAudioObj.currentTime = 0;
+        } catch (e) {}
+        activeAudioObj = null;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function playBrowserFallbackTTS(text, onDone) {
+      if (!('speechSynthesis' in window)) {
+        if (onDone) setTimeout(onDone, 800);
+        return;
+      }
+      if (!selectedIndoVoice) loadBestIndonesianVoice();
+      let finished = false;
+      const doneOnce = () => {
+        if (finished) return;
+        finished = true;
+        if (onDone) onDone();
+      };
+
+      const utter = new SpeechSynthesisUtterance(text);
+      if (selectedIndoVoice) utter.voice = selectedIndoVoice;
+      utter.lang = 'id-ID';
+      utter.rate = 0.96;
+      utter.pitch = 1.03;
+      utter.onend = () => setTimeout(doneOnce, 160);
+      utter.onerror = () => setTimeout(doneOnce, 160);
+      window.speechSynthesis.speak(utter);
+
+      setTimeout(doneOnce, Math.max(2000, text.length * 80));
+    }
+
+    function speak(text, onDone, roleOverride) {
+      const clean = String(text || '').trim();
+      if (!clean) {
+        if (onDone) onDone();
+        return;
+      }
+      currentSpeechText = clean;
+      const role = roleOverride || currentGuideRole || 'nusa';
+      const mySeq = speechSeqId;
+
+      stopAllAudio();
+
+      const key = role + '::' + clean;
+      if (clientAudioCache[key]) {
+        playBase64Audio(clientAudioCache[key], mySeq, onDone);
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (mySeq !== speechSeqId) return;
+          if (res && res.ok && res.audioBase64) {
+            clientAudioCache[key] = res.audioBase64;
+            playBase64Audio(res.audioBase64, mySeq, onDone);
+          } else {
+            playBrowserFallbackTTS(clean, onDone);
+          }
+        })
+        .withFailureHandler(() => {
+          if (mySeq !== speechSeqId) return;
+          playBrowserFallbackTTS(clean, onDone);
+        })
+        .synthesizeSpeechCloud(clean, role);
+    }
+
+    function playBase64Audio(base64Str, seqSnapshot, onDone) {
+      if (seqSnapshot !== speechSeqId) return;
+      const audio = new Audio('data:audio/mp3;base64,' + base64Str);
+      activeAudioObj = audio;
+
+      let finished = false;
+      const finishOnce = () => {
+        if (finished) return;
+        finished = true;
+        activeAudioObj = null;
+        if (seqSnapshot === speechSeqId && onDone) onDone();
+      };
+
+      audio.onended = () => setTimeout(finishOnce, 150);
+      audio.onerror = () => finishOnce();
+      audio.play().catch(() => finishOnce());
+    }
+
+    function getStudentFirstName() {
+      if (!currentUser || !currentUser.nama) return 'Anak Pintar';
+      return currentUser.nama.trim().split(' ')[0];
+    }
+
+    function getRandomPraise(guideName) {
+      const nama = getStudentFirstName();
+      const daftarPujian = [
+        `Hebat sekali ${nama}! Jawabanmu benar sekali!`,
+        `Pintar sekali ${nama}! ${guideName} bangga padamu!`,
+        `Luar biasa ${nama}! Kamu memang anak hebat!`,
+        `Yeay! Tepat sekali ${nama}, jawabanmu betul!`,
+        `Bagus sekali ${nama}! Terus semangat belajar ya!`
+      ];
+      return daftarPujian[Math.floor(Math.random() * daftarPujian.length)];
+    }
+
+    // =========================================================================
+    // SPEECH RECOGNITION (MIKROFON OTOMATIS)
+    // =========================================================================
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isMicListening = false;
+
+    if (SpeechRec) {
+      recognition = new SpeechRec();
+      recognition.lang = 'id-ID';
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 3;
+
+      recognition.onstart = () => {
+        isMicListening = true;
+        updateVoiceUI('listening', `🎙️ Ayo ${getStudentFirstName()}, sebutkan jawabanmu...`, 'Mendengarkan...');
+      };
+
+      recognition.onresult = (event) => {
+        if (isLocked) return;
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        const cleanSpoken = transcript.trim();
+        if (cleanSpoken) {
+          document.getElementById('voiceHeardPill').textContent = `🗣️ "${cleanSpoken}"`;
+        }
+        if (event.results[event.results.length - 1].isFinal) {
+          processSpokenAnswer(cleanSpoken);
+        }
+      };
+
+      recognition.onerror = (event) => {
+        isMicListening = false;
+        if (event.error === 'not-allowed') {
+          updateVoiceUI('idle', '🔒 Izin mikrofon diblokir — silakan ketuk kartu jawaban', 'Mic Diblokir');
+        } else {
+          updateVoiceUI('idle', '🎙️ Ketuk tombol Mic atau sentuh kartu jawaban', 'Siap');
+        }
+      };
+
+      recognition.onend = () => {
+        isMicListening = false;
+        const bar = document.getElementById('voiceStatusBar');
+        if (bar && bar.classList.contains('listening')) {
+          updateVoiceUI('idle', '🎙️ Ketuk tombol Mic atau sentuh kartu jawaban', 'Selesai');
+        }
+      };
+    }
+
+    function startAutoMic() {
+      if (!recognition || isLocked) return;
+      try {
+        stopAllAudio();
+        recognition.start();
+      } catch (e) {}
+    }
+
+    function stopAutoMic() {
+      if (!recognition) return;
+      try { recognition.abort(); } catch (e) {}
+      isMicListening = false;
+      const micBtn = document.getElementById('snavMicBtn');
+      if (micBtn) {
+        micBtn.classList.remove('mic-active');
+        document.getElementById('snavMicLabel').textContent = 'Jawab Suara';
+      }
+    }
+
+    function toggleManualMic() {
+      if (isMicListening) {
+        stopAutoMic();
+        updateVoiceUI('idle', '🎙️ Mikrofon dimatikan', 'Mati');
+      } else {
+        startAutoMic();
+      }
+    }
+
+    function updateVoiceUI(state, statusMsg, pillMsg) {
+      const bar = document.getElementById('voiceStatusBar');
+      const textEl = document.getElementById('voiceStatusText');
+      const pillEl = document.getElementById('voiceHeardPill');
+      const micBtn = document.getElementById('snavMicBtn');
+      const micLabel = document.getElementById('snavMicLabel');
+
+      if (!bar) return;
+      bar.classList.remove('listening', 'speaking', 'praise');
+      if (micBtn) micBtn.classList.remove('mic-active');
+
+      if (state === 'listening') {
+        bar.classList.add('listening');
+        if (micBtn) micBtn.classList.add('mic-active');
+        if (micLabel) micLabel.textContent = 'Mendengar...';
+      } else if (state === 'speaking') {
+        bar.classList.add('speaking');
+        if (micLabel) micLabel.textContent = 'Tunggu...';
+      } else if (state === 'praise') {
+        bar.classList.add('praise');
+        if (micLabel) micLabel.textContent = 'Hebat!';
+      } else {
+        if (micLabel) micLabel.textContent = 'Jawab Suara';
+      }
+
+      if (statusMsg) textEl.textContent = statusMsg;
+      if (pillMsg) pillEl.textContent = pillMsg;
+    }
+
+    // =========================================================================
+    // INIT & RESTORE SESSION
+    // =========================================================================
+    window.onload = () => {
+      document.getElementById('sidebarMascotLogo').innerHTML = MASCOT_SVGS.nusa;
+      const savedUser = loadSavedSession();
+      if (savedUser && savedUser.token) {
+        google.script.run.withSuccessHandler(res => {
+          if (!res || !res.ok || !res.user) {
+            clearSavedSession(); loadStudentsForLogin(); return;
+          }
+          const user = Object.assign({}, res.user, { token: savedUser.token });
+          if (user.role === 'siswa') {
+            enterAsStudent(user, true);
+            google.script.run.withSuccessHandler(progress => {
+              if (progress && progress.ok) {
+                user.stars = progress.totalStars || 0;
+                user.completed = {};
+                (progress.progress || []).forEach(p => { if (p.completed) user.completed[p.moduleKey] = true; });
+                saveSession(user);
+                document.getElementById('totalStars').textContent = user.stars;
+                renderMap();
+              }
+            }).getStudentProgress();
+          } else if (user.role === 'admin' || user.role === 'guru') {
+            enterAsStaff(user);
+          } else { clearSavedSession(); loadStudentsForLogin(); }
+        }).restoreSession(savedUser.token);
+      } else {
+        clearSavedSession(); loadStudentsForLogin();
+      }
+    };
+
+    function setSidebarMode(mode) {
+      document.getElementById('snavGuest').style.display = mode === 'guest' ? 'flex' : 'none';
+      document.getElementById('snavStudent').style.display = mode === 'student' ? 'flex' : 'none';
+      document.getElementById('snavStaff').style.display = mode === 'staff' ? 'flex' : 'none';
+    }
+
+    function navBrandClick() {
+      if (!currentUser) switchLoginTab('siswa');
+      else if (currentUser.role === 'siswa') handleBackToMap();
+    }
+
+    function scrollToDash(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function handleGlobalSearch(val) {
+      searchKeyword = String(val || '').trim().toLowerCase();
+      if (!currentUser) {
+        renderStudentCards();
+      } else if (currentUser.role === 'siswa') {
+        renderMap();
+      } else {
+        renderDashboardViews(cachedDashboardUsers);
+      }
+    }
+
+    function loadStudentsForLogin() {
+      cachedStudents = [];
+      const oldGrid = document.getElementById('studentGrid');
+      if (oldGrid) oldGrid.innerHTML = '';
+      showScreen('login');
+    }
+
+    function submitChildLogin() {
+      const username = document.getElementById('childUsername').value.trim();
+      const pin = document.getElementById('childPin').value.trim();
+      const err = document.getElementById('childLoginError');
+      err.style.display = 'none';
+      if (!username || !/^\d{4,8}$/.test(pin)) {
+        err.textContent = 'Masukkan username dan PIN 4–8 angka.'; err.style.display = 'block'; return;
+      }
+      google.script.run.withSuccessHandler(res => {
+        if (!res || !res.ok || !res.user) {
+          err.textContent = (res && (res.message || res.msg)) || 'Login gagal. Periksa username dan PIN.';
+          err.style.display = 'block'; return;
+        }
+        document.getElementById('childPin').value = '';
+        currentUser = res.user;
+        enterAsStudent(res.user, false);
+        google.script.run.withSuccessHandler(progress => {
+          if (progress && progress.ok) {
+            currentUser.stars = progress.totalStars || 0; currentUser.completed = {};
+            (progress.progress || []).forEach(p => { if (p.completed) currentUser.completed[p.moduleKey] = true; });
+            saveSession(currentUser); renderMap();
+          }
+        }).getStudentProgress();
+      }).withFailureHandler(err => { const errEl = document.getElementById('childLoginError'); errEl.textContent = (err && err.message) || 'Tidak dapat terhubung ke API DEV. Periksa URL deployment dan akses Web App.'; errEl.style.display = 'block'; }).loginStudent(username, pin);
+    }
+
+    function switchLoginTab(tab) {
+      document.getElementById('snavTabSiswa').classList.toggle('active', tab === 'siswa');
+      document.getElementById('snavTabStaff').classList.toggle('active', tab === 'staff');
+      document.getElementById('panelSiswa').style.display = tab === 'siswa' ? 'block' : 'none';
+      document.getElementById('panelStaff').style.display = tab === 'staff' ? 'block' : 'none';
+    }
+
+    function setAgeFilter(age, btn) {
+      currentAgeFilter = age;
+      document.querySelectorAll('#panelSiswa .clay-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      renderStudentCards();
+    }
+
+    function renderStudentCards() {
+      const grid = document.getElementById('studentGrid');
+      grid.innerHTML = '';
+
+      const filtered = cachedStudents.filter(s => {
+        const matchAge = currentAgeFilter === 'all' || String(s.usia) === currentAgeFilter;
+        const matchSearch = !searchKeyword || s.nama.toLowerCase().includes(searchKeyword);
+        return matchAge && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<p style="color:var(--text-muted); font-weight:700;">Tidak ada nama siswa yang cocok.</p>';
+        return;
+      }
+
+      filtered.forEach((s, idx) => {
+        const tone = idx % 4;
+        const card = document.createElement('div');
+        card.className = `pastel-student-card tone-${tone}`;
+        card.onclick = () => openStudentPinPad(s);
+        card.innerHTML = `
+          <div class="avatar-medallion">${s.avatar}</div>
+          <div class="pcard-name">${s.nama}</div>
+          <div style="font-size:0.84rem; font-weight:700; color:var(--text-muted); margin-top:2px;">Usia ${s.usia} Th • ⭐ ${s.stars}</div>
+          <div class="status-pill">🔑 Isi 6 PIN</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openStudentPinPad(student) {
+      speechSeqId++;
+      pendingStudent = student;
+      enteredPin = '';
+      updatePinDots();
+      document.getElementById('pinStudentAvatar').textContent = student.avatar;
+      document.getElementById('pinStudentName').textContent = `Halo, ${student.nama}!`;
+      document.getElementById('pinErrorMsg').style.display = 'none';
+      document.getElementById('pinModal').classList.add('active');
+      speak(`Halo ${student.nama}! Ketuk enam angka PIN kamu ya!`, null, 'nusa');
+    }
+
+    function closePinModal() {
+      document.getElementById('pinModal').classList.remove('active');
+      pendingStudent = null;
+      enteredPin = '';
+    }
+
+    function pressPinKey(digit) {
+      if (enteredPin.length >= 6) return;
+      enteredPin += digit;
+      updatePinDots();
+      if (enteredPin.length === 6) setTimeout(confirmStudentPin, 220);
+    }
+
+    function clearPinKey() {
+      enteredPin = enteredPin.slice(0, -1);
+      document.getElementById('pinErrorMsg').style.display = 'none';
+      updatePinDots();
+    }
+
+    function updatePinDots() {
+      for (let i = 0; i < 6; i++) {
+        const dot = document.getElementById('dot' + i);
+        if (i < enteredPin.length) {
+          dot.textContent = '⭐';
+          dot.classList.add('filled');
+        } else {
+          dot.textContent = '';
+          dot.classList.remove('filled');
+        }
+      }
+    }
+
+    function confirmStudentPin() {
+      if (enteredPin.length < 6) {
+        const err = document.getElementById('pinErrorMsg');
+        err.textContent = 'Ketuk 6 angka PIN terlebih dahulu ya!';
+        err.style.display = 'block';
+        return;
+      }
+
+      google.script.run.withSuccessHandler(res => {
+        if (res.ok) {
+          document.getElementById('pinModal').classList.remove('active');
+          enterAsStudent(res.user, false);
+        } else {
+          speechSeqId++;
+          const err = document.getElementById('pinErrorMsg');
+          err.textContent = res.msg;
+          err.style.display = 'block';
+          speak(res.msg, null, 'nusa');
+          enteredPin = '';
+          updatePinDots();
+        }
+      }).loginStudent(pendingStudent.id, enteredPin);
+    }
+
+    function enterAsStudent(user, isSilentRestore) {
+      speechSeqId++;
+      currentUser = user;
+      searchKeyword = '';
+      document.getElementById('globalSearchInput').value = '';
+      document.getElementById('globalSearchInput').placeholder = 'Cari modul belajar...';
+      saveSession(user);
+      setSidebarMode('student');
+
+      document.getElementById('mainGreetingTitle').textContent = `Halo, ${user.nama}!`;
+      document.getElementById('mainGreetingSub').textContent = `Petualangan Belajar di TK Ceria Bersama NUSA • Usia ${user.usia} Tahun`;
+      document.getElementById('headerStarBadge').style.display = 'flex';
+      document.getElementById('totalStars').textContent = user.stars || 0;
+      document.getElementById('headerAvatarBadge').textContent = user.avatar || '🐲';
+      document.getElementById('snavMicBtn').style.display = 'none';
+
+      renderMap();
+      showScreen('map');
+      if (!isSilentRestore) {
+        speak(`Selamat datang ${user.nama} di Petualangan Belajar di TK Ceria Bersama NUSA!`, null, 'nusa');
+      }
+    }
+
+    function submitStaffLogin() {
+      const u = document.getElementById('staffUsername').value;
+      const p = document.getElementById('staffPassword').value;
+      const err = document.getElementById('staffError');
+      err.style.display = 'none';
+
+      google.script.run.withSuccessHandler(res => {
+        if (!res.ok) {
+          err.textContent = res.msg;
+          err.style.display = 'block';
+          return;
+        }
+        currentUser = res.user;
+        enterAsStaff(res.user);
+      }).withFailureHandler(err => { const errEl = document.getElementById('staffError'); errEl.textContent = (err && err.message) || 'Tidak dapat terhubung ke API DEV. Periksa URL deployment dan akses Web App.'; errEl.style.display = 'block'; }).loginStaff(u, p);
+    }
+
+    function enterAsStaff(user) {
+      saveSession(user);
+      setSidebarMode('staff');
+      searchKeyword = '';
+      document.getElementById('globalSearchInput').value = '';
+      document.getElementById('globalSearchInput').placeholder = 'Cari nama siswa...';
+      document.getElementById('headerStarBadge').style.display = 'none';
+      document.getElementById('headerAvatarBadge').textContent = user.role === 'admin' ? '🛡️' : '👩‍🏫';
+
+      const isAdmin = user.role === 'admin';
+      document.getElementById('mainGreetingTitle').textContent = `Selamat Pagi, ${user.nama}`;
+      document.getElementById('mainGreetingSub').textContent = isAdmin
+        ? 'Petualangan Belajar di TK Ceria Bersama NUSA • Ringkasan & Laporan Seluruh Usia.'
+        : `Petualangan Belajar di TK Ceria Bersama NUSA • Kelas Usia ${user.kelasUsia} Tahun.`;
+
+      // Atur filter usia dashboard sesuai hak akses peran
+      const filterPills = document.querySelectorAll('.dash-age-pill');
+      if (!isAdmin && user.kelasUsia) {
+        dashAgeFilter = String(user.kelasUsia);
+        filterPills.forEach(btn => {
+          const ageAttr = btn.getAttribute('data-age');
+          btn.classList.toggle('active', ageAttr === dashAgeFilter);
+          btn.style.display = (ageAttr === dashAgeFilter) ? 'inline-block' : 'none';
+        });
+      } else {
+        dashAgeFilter = 'all';
+        filterPills.forEach(btn => {
+          const ageAttr = btn.getAttribute('data-age');
+          btn.classList.toggle('active', ageAttr === 'all');
+          btn.style.display = 'inline-block';
+        });
+      }
+
+      const usiaSelect = document.getElementById('newSiswaUsia');
+      if (!isAdmin && user.kelasUsia) {
+        usiaSelect.value = String(user.kelasUsia);
+        usiaSelect.disabled = true;
+      } else {
+        usiaSelect.disabled = false;
+      }
+
+      document.getElementById('adminOnlyStaffBox').style.display = isAdmin ? 'block' : 'none';
+      document.getElementById('adminTeacherListBox').style.display = isAdmin ? 'block' : 'none';
+
+      showScreen('dashboard');
+      refreshDashboard();
+    }
+
+    // FILTER USIA UNTUK RINGKASAN & LAPORAN DASHBOARD
+    function setDashAgeFilter(age) {
+      dashAgeFilter = age;
+      document.querySelectorAll('.dash-age-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-age') === age);
+      });
+      renderDashboardViews(cachedDashboardUsers);
+    }
+
+    function refreshDashboard() {
+      // DEV fix: after an API success, currentUser can be null even when the
+      // browser still has a valid saved session. Restore it before reading role.
+      const activeUser = currentUser || loadSavedSession();
+      if (!activeUser || !activeUser.token || !activeUser.role) {
+        console.error('[NUSA DEV] refreshDashboard called without an active user/session.');
+        alert('Akun berhasil disimpan, tetapi sesi admin tidak ditemukan untuk memuat rekap. Silakan login ulang, lalu buka dashboard.');
+        return;
+      }
+      if (!currentUser) currentUser = activeUser;
+
+      google.script.run
+        .withSuccessHandler(users => {
+          if (!Array.isArray(users)) {
+            console.error('[NUSA DEV] getDashboardData returned non-array:', users);
+            alert('Data rekap akun tidak dapat dibaca. Periksa respons API DEV dan sesi admin.');
+            return;
+          }
+          cachedDashboardUsers = users;
+          renderDashboardViews(cachedDashboardUsers);
+        })
+        .withFailureHandler(err => {
+          console.error('[NUSA DEV] getDashboardData failed:', err);
+          const detail = (err && err.message) || String(err || 'Kesalahan tidak diketahui');
+          alert('Akun mungkin sudah tersimpan, tetapi rekap dashboard gagal dimuat.\\n\\nDetail: ' + detail);
+        })
+        .getDashboardData(activeUser.role, activeUser.kelasUsia || null);
+    }
+
+    function renderDashboardViews(users) {
+      const ageText = dashAgeFilter === 'all' ? 'Semua Kelompok Usia (4, 5 & 6 Th)' : `Kelompok Usia ${dashAgeFilter} Tahun`;
+      document.getElementById('dashClassLabel').textContent = ageText;
+      document.getElementById('dashReportFilterLabel').textContent = `Menampilkan: ${ageText}`;
+
+      const students = users.filter(u => {
+        if (u.role !== 'siswa') return false;
+        const matchAge = (dashAgeFilter === 'all') || (String(u.usia) === String(dashAgeFilter));
+        const matchSearch = !searchKeyword || u.nama.toLowerCase().includes(searchKeyword);
+        return matchAge && matchSearch;
+      });
+      const staff = users.filter(u => u.role !== 'siswa');
+
+      const overviewGrid = document.getElementById('dashOverviewCards');
+      overviewGrid.innerHTML = '';
+      let totalDoneModules = 0;
+      let totalStarsAll = 0;
+
+      if (students.length === 0) {
+        overviewGrid.innerHTML = '<p style="color:var(--text-muted); font-size:0.9rem; font-weight:700;">Belum ada siswa pada filter usia ini.</p>';
+      } else {
+        students.forEach((s, idx) => {
+          const doneCount = s.completed ? Object.keys(s.completed).length : 0;
+          totalDoneModules += doneCount;
+          totalStarsAll += (s.stars || 0);
+
+          const tone = idx % 4;
+          let statusText = 'Siap Mulai';
+          if (doneCount >= 15) statusText = 'Bintang Cepat';
+          else if (doneCount >= 5) statusText = 'Sesuai Jalur';
+          else if (doneCount > 0) statusText = 'Terus Semangat';
+
+          const card = document.createElement('div');
+          card.className = `pastel-student-card tone-${tone}`;
+          card.style.padding = '14px 10px';
+          card.innerHTML = `
+            <div class="avatar-medallion" style="width:62px; height:62px; font-size:2.3rem;">${s.avatar || '🐲'}</div>
+            <div class="pcard-name" style="font-size:1.08rem;">${s.nama}</div>
+            <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Usia ${s.usia} Th</div>
+            <div class="status-pill" style="font-size:0.75rem;">${statusText} (${doneCount}/20)</div>
+          `;
+          overviewGrid.appendChild(card);
+        });
+      }
+
+      const maxPossible = Math.max(1, students.length * 20);
+      const avgPct = students.length > 0 ? Math.round((totalDoneModules / maxPossible) * 100) : 0;
+      document.getElementById('dashDonutRing').style.setProperty('--pct', avgPct + '%');
+      document.getElementById('dashDonutPct').textContent = avgPct + '%';
+      document.getElementById('dashTotalStarsInfo').textContent = `⭐ ${totalStarsAll} Total Bintang`;
+      document.getElementById('dashStudentCountLabel').textContent = `👥 ${students.length} Siswa`;
+
+      const attBox = document.getElementById('dashAttentionList');
+      attBox.innerHTML = '';
+      const sortedLow = [...students].sort((a, b) => {
+        const da = a.completed ? Object.keys(a.completed).length : 0;
+        const db = b.completed ? Object.keys(b.completed).length : 0;
+        return da - db;
+      }).slice(0, 3);
+
+      if (sortedLow.length === 0) {
+        attBox.innerHTML = '<p style="color:var(--text-muted); font-size:0.9rem;">Belum ada data siswa pada filter ini.</p>';
+      } else {
+        sortedLow.forEach(s => {
+          const d = s.completed ? Object.keys(s.completed).length : 0;
+          const row = document.createElement('div');
+          row.className = 'attention-row';
+          row.innerHTML = `
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="font-size:1.8rem;">${s.avatar || '🐲'}</span>
+              <div>
+                <div style="font-weight:800; font-size:0.95rem;">${s.nama} (Usia ${s.usia} Th)</div>
+                <div style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Selesai ${d} dari 20 modul • PIN: <b>${s.pin || '123456'}</b></div>
+              </div>
+            </div>
+            <span style="background:var(--pastel-peach); color:#9E3B33; padding:4px 10px; border-radius:10px; font-size:0.78rem; font-weight:700;">⭐ ${s.stars || 0}</span>
+          `;
+          attBox.appendChild(row);
+        });
+      }
+
+      const sBody = document.getElementById('studentTableBody');
+      const tBody = document.getElementById('staffTableBody');
+      sBody.innerHTML = '';
+      tBody.innerHTML = '';
+
+      if (students.length === 0) {
+        sBody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted); font-weight:700;">Tidak ada data siswa pada kelompok usia yang dipilih.</td></tr>';
+      } else {
+        students.forEach(u => {
+          const doneCount = u.completed ? Object.keys(u.completed).length : 0;
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${u.avatar || '🐲'} <b>${u.nama}</b></td>
+            <td>${u.usia} Th</td>
+            <td><span style="background:var(--pastel-sky); color:#2D5D8A; padding:4px 8px; border-radius:8px; font-weight:800;">${u.pin || '123456'}</span></td>
+            <td>⭐ ${u.stars || 0}</td>
+            <td>${doneCount}/20</td>
+            <td>
+              <button class="btn-mini" style="background:var(--pastel-yellow); color:#7C5C14;" onclick="doResetStars('${u.id}')">Reset</button>
+              <button class="btn-mini" style="background:var(--pastel-peach); color:#9E3B33;" onclick="doDeleteUser('${u.id}')">Hapus</button>
+            </td>
+          `;
+          sBody.appendChild(tr);
+        });
+      }
+
+      staff.forEach(u => {
+        const roleLabel = u.role === 'guru' ? `GURU (${u.kelasUsia} Th)` : 'ADMIN';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><b>${u.nama}</b></td>
+          <td>${roleLabel}</td>
+          <td>${u.username}</td>
+          <td>${u.id !== 'adm1' ? `<button class="btn-mini" style="background:var(--pastel-peach); color:#9E3B33;" onclick="doDeleteUser('${u.id}')">Hapus</button>` : '-'}</td>
+        `;
+        tBody.appendChild(tr);
+      });
+    }
+
+    function addStudent() {
+      const nama = document.getElementById('newSiswaNama').value.trim();
+      const pin = document.getElementById('newSiswaPin').value.trim();
+      if (!nama) return alert('Nama siswa wajib diisi!');
+      if (!/^\d{6}$/.test(pin)) return alert('PIN siswa wajib berupa 6 angka (contoh: 123456)!');
+
+      // Login anak pada DEV memakai username + PIN. Buat username otomatis
+      // karena formulir siswa tidak menyediakan kolom username.
+      const base = nama.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase().replace(/[^a-z0-9._-]+/g, '').replace(/^[._-]+|[._-]+$/g, '')
+        .slice(0, 24) || 'anak';
+      const username = (base + '_' + String(Date.now()).slice(-6)).slice(0, 40);
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res || res.ok !== true) {
+            const detail = res && (res.message || res.msg || res.error);
+            return alert('Akun anak gagal dibuat.\n\n' + (detail || 'Respons API DEV tidak valid.'));
+          }
+          document.getElementById('newSiswaNama').value = '';
+          document.getElementById('newSiswaPin').value = '123456';
+          alert('Akun anak berhasil dibuat.\n\nUsername login: ' + username + '\nPIN: ' + pin + '\n\nSimpan username dan PIN ini untuk login anak.');
+          refreshDashboard();
+        })
+        .withFailureHandler(err => {
+          const detail = (err && err.message) || String(err || 'Kesalahan tidak diketahui.');
+          alert('Gagal menghubungi API DEV.\n\n' + detail);
+        })
+        .createAccount({
+          // Backend DEV menyimpan akun anak dengan role canonical 'anak'.
+          // Frontend akan menormalkannya menjadi 'siswa' saat menampilkan dashboard.
+          role: 'anak',
+          nama: nama,
+          username: username,
+          usia: document.getElementById('newSiswaUsia').value,
+          avatar: document.getElementById('newSiswaAvatar').value,
+          pin: pin
+        });
+    }
+
+    function addTeacher() {
+      const nama = document.getElementById('newGuruNama').value.trim();
+      const username = document.getElementById('newGuruUser').value.trim();
+      const password = document.getElementById('newGuruPass').value;
+      const kelasUsia = document.getElementById('newGuruKelasUsia').value;
+
+      if (!nama || !username || !password) {
+        alert('Lengkapi nama guru, username, dan password.');
+        return;
+      }
+      if (!/^[\p{L}\p{N}._-]{3,40}$/u.test(username)) {
+        alert('Username harus 3–40 karakter dan hanya boleh berisi huruf, angka, titik, garis bawah, atau strip.');
+        return;
+      }
+      if (password.length < 10) {
+        alert('Password guru minimal 10 karakter.');
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(res => {
+          console.log('[NUSA DEV] createAccount response:', res);
+          if (!res || typeof res !== 'object') {
+            alert('Respons API DEV kosong atau tidak valid. Pastikan Cloudflare memakai index.html terbaru dan deployment Apps Script DEV yang benar.');
+            return;
+          }
+          if (res.ok !== true) {
+            const detail = res.message || res.msg || res.error || 'Backend tidak memberikan rincian kesalahan.';
+            alert('Akun guru gagal dibuat.\n\nPesan backend: ' + detail);
+            return;
+          }
+
+          alert(res.message || res.msg || 'Akun guru berhasil dibuat.');
+          document.getElementById('newGuruNama').value = '';
+          document.getElementById('newGuruUser').value = '';
+          document.getElementById('newGuruPass').value = '';
+          refreshDashboard();
+        })
+        .withFailureHandler(err => {
+          console.error('[NUSA DEV] createAccount failed:', err);
+          const detail = (err && err.message) || (typeof err === 'string' ? err : 'Kesalahan jaringan atau respons API tidak dapat dibaca.');
+          alert('Gagal menghubungi API DEV.\n\nDetail: ' + detail);
+        })
+        .createAccount({
+          role: 'guru',
+          nama: nama,
+          username: username,
+          password: password,
+          pass: password,
+          kelasUsia: kelasUsia,
+          usia: kelasUsia
+        });
+    }
+
+    function doResetStars(id) {
+      if (!confirm('Reset bintang siswa ini menjadi 0?')) return;
+      google.script.run.withSuccessHandler(refreshDashboard).resetStudentStars(id);
+    }
+
+    function doDeleteUser(id) {
+      if (!confirm('Hapus akun ini secara permanen?')) return;
+      google.script.run.withSuccessHandler(res => {
+        if (!res.ok) alert(res.msg);
+        refreshDashboard();
+      }).deleteAccount(id);
+    }
+
+    function logoutUser() {
+      speechSeqId++;
+      stopAutoMic();
+      stopAllAudio();
+      const tokenToRevoke = currentUser && currentUser.token;
+      if (tokenToRevoke) { try { google.script.run.logout(tokenToRevoke); } catch (e) {} }
+      clearSavedSession();
+      currentUser = null;
+      searchKeyword = '';
+      document.getElementById('globalSearchInput').value = '';
+      document.getElementById('globalSearchInput').placeholder = 'Cari nama siswa...';
+      setSidebarMode('guest');
+      document.getElementById('headerStarBadge').style.display = 'none';
+      document.getElementById('headerAvatarBadge').textContent = '🐲';
+      document.getElementById('mainGreetingTitle').textContent = 'Petualangan Belajar di TK Ceria Bersama NUSA';
+      document.getElementById('mainGreetingSub').textContent = 'Masukkan username dan PIN untuk memulai petualangan hari ini.';
+      showScreen('login');
+      loadStudentsForLogin();
+    }
+
+    function showScreen(name) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen' + name.charAt(0).toUpperCase() + name.slice(1)).classList.add('active');
+    }
+
+    function handleBackToMap() {
+      speechSeqId++;
+      stopAutoMic();
+      stopAllAudio();
+      document.getElementById('snavMap').classList.add('active');
+      document.getElementById('snavMicBtn').style.display = 'none';
+      renderMap();
+      showScreen('map');
+    }
+
+    function speakQuestionAndOptions(act) {
+      speechSeqId++;
+      const mySeq = speechSeqId;
+      stopAutoMic();
+      stopAllAudio();
+
+      const nama = getStudentFirstName();
+      const role = act.pemandu || currentModule.pemandu || 'nusa';
+      currentGuideRole = role;
+
+      const urutanKata = ['pertama', 'kedua', 'ketiga', 'keempat'];
+      const queue = [{ text: act.suara, highlightIdx: -1 }];
+
+      if ((act.tipe === 'PILIH_GAMBAR' || act.tipe === 'HITUNG' || !act.tipe) && Array.isArray(act.opsi)) {
+        act.opsi.forEach((opt, idx) => {
+          const bersihLabel = (opt.label || '').replace(/[^\w\sÀ-ÿ-]/g, '').trim();
+          if (bersihLabel) {
+            queue.push({
+              text: `Pilihan ${urutanKata[idx] || (idx + 1)}: ${bersihLabel}.`,
+              highlightIdx: idx
+            });
+          }
+        });
+        queue.push({ text: `Ayo ${nama}, sebutkan jawabanmu!`, highlightIdx: -1 });
+      } else if (act.tipe === 'COCOKKAN' && Array.isArray(act.pasangan)) {
+        const daftar = act.pasangan.map(p => `${p.kiri} dengan ${p.kanan}`).join(', ');
+        queue.push({ text: `Ayo ${nama}, cocokkan pasangan berikut: ${daftar}.`, highlightIdx: -1 });
+      }
+
+      updateVoiceUI('speaking', '🔊 Membacakan soal & pilihan jawaban...', 'Tunggu sebentar...');
+
+      let step = 0;
+      function speakNextChunk() {
+        if (mySeq !== speechSeqId || isLocked) return;
+        document.querySelectorAll('.option-card').forEach(c => c.classList.remove('reading-highlight'));
+
+        if (step >= queue.length) {
+          startAutoMic();
+          return;
+        }
+
+        const item = queue[step++];
+        if (item.highlightIdx >= 0) {
+          const cards = document.querySelectorAll('.option-card');
+          if (cards[item.highlightIdx]) cards[item.highlightIdx].classList.add('reading-highlight');
+        }
+
+        speak(item.text, () => {
+          if (mySeq === speechSeqId && !isLocked) speakNextChunk();
+        }, role);
+      }
+
+      speakNextChunk();
+    }
+
+    function repeatFullPrompt() {
+      if (currentModule && currentModule.aktivitas[currentActivityIndex]) {
+        speakQuestionAndOptions(currentModule.aktivitas[currentActivityIndex]);
+      } else if (currentSpeechText) {
+        speechSeqId++;
+        speak(currentSpeechText);
+      }
+    }
+
+    function normalizeText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function processSpokenAnswer(spokenRaw) {
+      if (isLocked || !currentModule) return;
+      const act = currentModule.aktivitas[currentActivityIndex];
+      if (!act || !Array.isArray(act.opsi)) return;
+
+      const spoken = normalizeText(spokenRaw);
+      if (!spoken) return;
+
+      const cards = document.querySelectorAll('.option-card');
+      let matchedIndex = -1;
+
+      const orderKeywords = [
+        ['pertama', 'nomor satu', 'pilihan satu', 'pilihan pertama', '1', 'satu'],
+        ['kedua', 'nomor dua', 'pilihan dua', 'pilihan kedua', '2', 'dua'],
+        ['ketiga', 'nomor tiga', 'pilihan tiga', 'pilihan ketiga', '3', 'tiga'],
+        ['keempat', 'nomor empat', 'pilihan empat', 'pilihan keempat', '4', 'empat']
+      ];
+
+      act.opsi.forEach((opt, idx) => {
+        if (matchedIndex !== -1) return;
+        const labelClean = normalizeText(opt.label);
+        if (labelClean && (spoken.includes(labelClean) || labelClean.includes(spoken))) {
+          matchedIndex = idx;
+        }
+      });
+
+      if (matchedIndex === -1) {
+        for (let idx = 0; idx < act.opsi.length; idx++) {
+          const keys = orderKeywords[idx] || [];
+          if (keys.some(k => spoken === k || spoken.includes(k))) {
+            matchedIndex = idx;
+            break;
+          }
+        }
+      }
+
+      if (matchedIndex !== -1 && cards[matchedIndex]) {
+        cards[matchedIndex].click();
+      } else {
+        speechSeqId++;
+        const nama = getStudentFirstName();
+        updateVoiceUI('idle', `🤔 Terdengar "${spokenRaw}", coba ucapkan lagi ya ${nama}!`, 'Ulangi');
+        speak(`Coba sebutkan jawabannya sekali lagi ya ${nama}!`, () => {
+          if (!isLocked) startAutoMic();
+        });
+      }
+    }
+
+    function getDatasetByAge(age) {
+      if (age === 4) return DATA_USIA_4;
+      if (age === 5) return DATA_USIA_5;
+      if (age === 6) return DATA_USIA_6;
+      return [];
+    }
+
+    // Memuat modul usia yang sedang dibutuhkan saja; kegagalan satu file tidak memblokir modul lain.
+    const NUSA_MODULE_ASSET_VERSION = '20261216-loader-v3';
+
+    function ensureModulesForAge(age) {
+      age = Number(age);
+      if (![4, 5, 6].includes(age)) return Promise.resolve([]);
+      if (NUSA_AGE_MODULES_LOADED.has(age)) return Promise.resolve(getDatasetByAge(age));
+      if (NUSA_AGE_MODULES_LOADING.has(age)) return NUSA_AGE_MODULES_LOADING.get(age);
+
+      const dataset = getDatasetByAge(age);
+      dataset.length = 0;
+      const jobs = [];
+      for (let moduleId = 1; moduleId <= 20; moduleId++) {
+        jobs.push((async () => {
+          const fileName = `U${age}_M${moduleId}.js`;
+          const url = new URL(fileName + `?v=${NUSA_MODULE_ASSET_VERSION}`, document.baseURI).href;
+          try {
+            const response = await fetch(url, { cache: 'no-store' });
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            const source = await response.text();
+            let mod = null;
+
+            // U4/U6 data files append directly to DATA_USIA_*. U5 data files use `const U5_Mn = {...}`.
+            if (/\bDATA_USIA_[456]\.push\s*\(/.test(source)) {
+              const target = `DATA_USIA_${age}`;
+              if (!new RegExp(`\\b${target}\\.push\\s*\\(`).test(source)) {
+                throw new Error('File modul menunjuk dataset usia yang berbeda.');
+              }
+              const beforeIds = new Set(dataset.map(x => Number(x.modulId)));
+              const script = document.createElement('script');
+              script.textContent = source + `\n//# sourceURL=${fileName}`;
+              document.head.appendChild(script); // classic inline script executes synchronously
+              mod = dataset.find(x => Number(x.modulId) === moduleId && !beforeIds.has(Number(x.modulId))) ||
+                    dataset.find(x => Number(x.modulId) === moduleId) || null;
+            } else {
+              // The checked U5 assets are plain object literals. Parse as JSON to avoid window/lexical export mismatch.
+              const match = source.match(/^\s*const\s+U[456]_M(\d+)\s*=\s*([\s\S]*?)\s*;?\s*$/);
+              if (!match) throw new Error('Format ekspor modul tidak dikenal.');
+              if (Number(match[1]) !== moduleId) throw new Error('Nomor modul di nama file tidak cocok.');
+              mod = JSON.parse(match[2]);
+            }
+            if (!mod || !Array.isArray(mod.aktivitas) || Number(mod.modulId) !== moduleId) {
+              throw new Error('Data aktivitas/modulId tidak valid.');
+            }
+            return mod;
+          } catch (error) {
+            // M11-M20 are not in the current repository yet; skip missing files without stopping existing modules.
+            console.warn(`[NUSA DEV] ${fileName} dilewati:`, error.message || error);
+            return null;
+          }
+        })());
+      }
+
+      const loading = Promise.all(jobs).then(results => {
+        const byId = new Map();
+        dataset.forEach(mod => { if (mod && mod.modulId && Array.isArray(mod.aktivitas)) byId.set(Number(mod.modulId), mod); });
+        results.filter(Boolean).forEach(mod => byId.set(Number(mod.modulId), mod));
+        dataset.length = 0;
+        [...byId.values()].sort((a, b) => Number(a.modulId || 0) - Number(b.modulId || 0)).forEach(mod => dataset.push(mod));
+        if (dataset.length > 0) NUSA_AGE_MODULES_LOADED.add(age);
+        else NUSA_AGE_MODULES_LOADED.delete(age);
+        NUSA_AGE_MODULES_LOADING.delete(age);
+        console.info(`[NUSA DEV] Usia ${age}: ${dataset.length} modul berhasil dimuat; saat ini tersedia hingga M${dataset.length ? Math.max(...dataset.map(m => Number(m.modulId)||0)) : 0}.`);
+        return dataset;
+      }).catch(error => {
+        NUSA_AGE_MODULES_LOADING.delete(age);
+        console.error(`[NUSA DEV] Gagal memuat dataset usia ${age}:`, error);
+        return dataset;
+      });
+      NUSA_AGE_MODULES_LOADING.set(age, loading);
+      return loading;
+    }
+
+    function renderMap() {
+      if (!currentUser) return;
+      const age = Number(currentUser.usia);
+      if (!NUSA_AGE_MODULES_LOADED.has(age)) {
+        const loadingContainer = document.getElementById('adventurePath');
+        if (loadingContainer) loadingContainer.innerHTML = '<div style="padding:22px;text-align:center;font-weight:700;color:var(--text-muted);">✨ Menyiapkan pulau belajar...</div>';
+        ensureModulesForAge(age).then(() => {
+          if (currentUser && Number(currentUser.usia) === age) renderMap();
+        });
+        return;
+      }
+      document.getElementById('mapTitle').textContent = `Petualangan Belajar di TK Ceria • Usia ${age} Tahun`;
+      const container = document.getElementById('adventurePath');
+      container.innerHTML = '';
+
+      const modules = getDatasetByAge(age);
+      const completed = currentUser.completed || {};
+      const totalModules = modules.length;
+
+      let doneTotal = 0;
+      let firstUnfinishedFound = false;
+
+      for (let i = 0; i < totalModules; i++) {
+        const mod = modules.find(m => Number(m.modulId) === (i + 1)) || modules[i];
+        if (!mod || !Array.isArray(mod.aktivitas) || mod.aktivitas.length === 0) continue;
+
+        const key = `${age}_${mod.modulId}`;
+        const isDone = !!completed[key];
+        if (isDone) doneTotal++;
+
+        let isNextTarget = false;
+        if (!isDone && !firstUnfinishedFound) {
+          isNextTarget = true;
+          firstUnfinishedFound = true;
+        }
+
+        if (searchKeyword && !mod.judul.toLowerCase().includes(searchKeyword)) {
+          continue;
+        }
+
+        const guideInfo = GUIDES[mod.pemandu] || GUIDES.nusa;
+        const statusClass = isDone ? 'done' : (isNextTarget ? 'next-target' : '');
+        const badgePill = isDone
+          ? `<span style="background:var(--pastel-mint-pill); color:#FFF; padding:2px 8px; border-radius:8px; font-size:0.72rem; font-weight:700;">SELESAI</span>`
+          : (isNextTarget
+              ? `<span style="background:var(--pastel-peach-pill); color:#FFF; padding:2px 8px; border-radius:8px; font-size:0.72rem; font-weight:700;">MULAI DI SINI</span>`
+              : `<span style="background:#EFECE2; color:var(--text-muted); padding:2px 8px; border-radius:8px; font-size:0.72rem; font-weight:700;">POS ${mod.modulId}</span>`);
+
+        const card = document.createElement('div');
+        card.className = `pos-card ${statusClass}`;
+        card.onclick = () => startModule(mod);
+        card.innerHTML = `
+          <div class="pos-icon-tile">${mod.ikon || '🌟'}</div>
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px;">
+              <span style="font-size:0.76rem; font-weight:700; color:var(--text-muted);">${guideInfo.emoji} ${guideInfo.name}</span>
+              ${badgePill}
+            </div>
+            <div style="font-family:'Fredoka',sans-serif; font-size:1.06rem; font-weight:600; color:var(--text-charcoal); line-height:1.25;">${mod.judul}</div>
+            <div style="margin-top:6px; font-size:0.9rem;">${isDone ? '⭐⭐⭐' : '☆☆☆'}</div>
+          </div>
+        `;
+        container.appendChild(card);
+      }
+
+      const pct = Math.round((doneTotal / totalModules) * 100);
+      document.getElementById('mapProgressText').textContent = `🏆 ${doneTotal} dari ${totalModules} Pulau Selesai`;
+      document.getElementById('mapProgressPercent').textContent = `${pct}%`;
+      document.getElementById('mapJourneyFill').style.width = `${pct}%`;
+    }
+
+    window.renderMap = renderMap;
+
+    function startModule(mod) {
+      if (!mod || !Array.isArray(mod.aktivitas) || mod.aktivitas.length === 0) {
+        console.error('[NUSA DEV] Modul tidak dapat dibuka karena aktivitas kosong:', mod);
+        alert('Materi modul belum berhasil dimuat. Periksa file U' + (currentUser && currentUser.usia) + '_M' + (mod && mod.modulId) + '.js di repositori DEV.');
+        return;
+      }
+      currentModule = mod;
+      currentActivityIndex = 0;
+      document.getElementById('snavMap').classList.remove('active');
+      document.getElementById('snavMicBtn').style.display = 'flex';
+      showScreen('game');
+      renderActivity();
+    }
+
+    function renderActivity() {
+      isLocked = false;
+      stopAutoMic();
+      const total = currentModule.aktivitas.length;
+      const act = currentModule.aktivitas[currentActivityIndex];
+      const roleKey = act.pemandu || currentModule.pemandu || 'nusa';
+      currentGuideRole = roleKey;
+      const guide = GUIDES[roleKey] || GUIDES.nusa;
+
+      document.getElementById('progressBar').style.width = `${(currentActivityIndex / total) * 100}%`;
+      document.getElementById('guideAvatar').innerHTML = guide.svg;
+      document.getElementById('guideName').textContent = `${guide.name} berkata:`;
+      document.getElementById('questionText').textContent = act.suara;
+
+      const stage = document.getElementById('gameStage');
+      stage.innerHTML = '';
+
+      if (act.tipe === 'PILIH_GAMBAR' || !act.tipe) renderMultipleChoice(stage, act);
+      else if (act.tipe === 'HITUNG') renderCounting(stage, act);
+      else if (act.tipe === 'COCOKKAN') renderMatching(stage, act);
+      else if (act.tipe === 'PUZZLE') renderPuzzle(stage, act);
+
+      speakQuestionAndOptions(act);
+    }
+
+    function renderMultipleChoice(stage, act) {
+      const grid = document.createElement('div');
+      grid.className = 'options-grid';
+      const roleKey = act.pemandu || currentModule.pemandu || 'nusa';
+      const guide = GUIDES[roleKey] || GUIDES.nusa;
+
+      act.opsi.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'option-card';
+        const visualHTML = item.gambar && item.gambar.startsWith('http')
+          ? `<img src="${item.gambar}" alt="${item.label || ''}">`
+          : (item.emoji || '🌟');
+
+        card.innerHTML = `
+          <div class="option-num-badge">${idx + 1}</div>
+          <div class="option-visual">${visualHTML}</div>
+          ${item.label ? `<div class="option-label">${item.label}</div>` : ''}
+        `;
+
+        card.onclick = () => {
+          if (isLocked) return;
+          speechSeqId++;
+          stopAutoMic();
+          document.querySelectorAll('.option-card').forEach(c => c.classList.remove('reading-highlight'));
+          const nama = getStudentFirstName();
+
+          if (item.benar) {
+            isLocked = true;
+            card.classList.add('correct');
+            const kalimatPujian = getRandomPraise(guide.name);
+            updateVoiceUI('praise', `🎉 ${kalimatPujian}`, '⭐ Hebat!');
+            speak(kalimatPujian, () => {
+              nextActivity();
+            }, roleKey);
+          } else {
+            card.classList.add('soft-wrong');
+            updateVoiceUI('idle', `🤗 Hampir tepat ${nama}, coba sebutkan atau pilih lagi!`, 'Coba Lagi');
+            speak(`Hampir tepat ${nama}, coba lihat lagi gambarnya ya!`, () => {
+              if (!isLocked) startAutoMic();
+            }, roleKey);
+            setTimeout(() => card.classList.remove('soft-wrong'), 650);
+          }
+        };
+        grid.appendChild(card);
+      });
+      stage.appendChild(grid);
+    }
+
+    function renderCounting(stage, act) {
+      const box = document.createElement('div');
+      box.className = 'counting-stage';
+      for (let i = 0; i < (act.jumlah || 3); i++) {
+        const span = document.createElement('span');
+        span.textContent = act.objekEmoji || '🍎';
+        box.appendChild(span);
+      }
+      stage.appendChild(box);
+      renderMultipleChoice(stage, act);
+    }
+
+    function renderMatching(stage, act) {
+      const cols = document.createElement('div');
+      cols.className = 'match-columns';
+      const leftCol = document.createElement('div');
+      leftCol.className = 'match-col';
+      const rightCol = document.createElement('div');
+      rightCol.className = 'match-col';
+
+      let selectedLeft = null;
+      let matchedCount = 0;
+      const pairs = act.pasangan || [];
+      const shuffledRight = [...pairs].sort(() => Math.random() - 0.5);
+      const roleKey = act.pemandu || currentModule.pemandu || 'nusa';
+      const guide = GUIDES[roleKey] || GUIDES.nusa;
+
+      pairs.forEach((p, idx) => {
+        const el = document.createElement('div');
+        el.className = 'match-item';
+        el.textContent = p.kiri;
+        el.onclick = () => {
+          if (isLocked || el.classList.contains('matched')) return;
+          speechSeqId++;
+          stopAutoMic();
+          leftCol.querySelectorAll('.match-item').forEach(i => i.classList.remove('selected'));
+          el.classList.add('selected');
+          selectedLeft = { id: idx, el };
+        };
+        leftCol.appendChild(el);
+      });
+
+      shuffledRight.forEach(p => {
+        const origIdx = pairs.indexOf(p);
+        const el = document.createElement('div');
+        el.className = 'match-item';
+        el.textContent = p.kanan;
+        el.onclick = () => {
+          if (isLocked || !selectedLeft || el.classList.contains('matched')) return;
+          speechSeqId++;
+          const nama = getStudentFirstName();
+
+          if (selectedLeft.id === origIdx) {
+            selectedLeft.el.classList.remove('selected');
+            selectedLeft.el.classList.add('matched');
+            el.classList.add('matched');
+            selectedLeft = null;
+            matchedCount++;
+
+            if (matchedCount === pairs.length) {
+              isLocked = true;
+              const kalimatPujian = getRandomPraise(guide.name);
+              updateVoiceUI('praise', `🎉 ${kalimatPujian}`, '⭐ Cocok Semua!');
+              speak(kalimatPujian, () => {
+                nextActivity();
+              }, roleKey);
+            } else {
+              updateVoiceUI('praise', `👏 Pintar ${nama}! Pasangannya cocok!`, 'Cocok!');
+              speak(`Pintar ${nama}! Cocok!`, null, roleKey);
+            }
+          } else {
+            updateVoiceUI('idle', `🤗 Belum cocok ${nama}, coba pasangan lainnya!`, 'Coba Lagi');
+            speak(`Belum cocok ${nama}, coba pasangan yang lain ya!`, null, roleKey);
+            selectedLeft.el.classList.remove('selected');
+            selectedLeft = null;
+          }
+        };
+        rightCol.appendChild(el);
+      });
+
+      cols.appendChild(leftCol);
+      cols.appendChild(rightCol);
+      stage.appendChild(cols);
+    }
+
+    function renderPuzzle(stage, act) {
+      const size = act.gridSize || 2;
+      const pieces = act.potongan || ['🐲', '⭐', '🌈', '🎈'];
+      let currentOrder = [...pieces].sort(() => Math.random() - 0.5);
+      if (currentOrder.join('') === pieces.join('')) currentOrder.reverse();
+      const roleKey = act.pemandu || currentModule.pemandu || 'nusa';
+      const guide = GUIDES[roleKey] || GUIDES.nusa;
+
+      let selectedIndex = null;
+      const grid = document.createElement('div');
+      grid.className = 'puzzle-grid';
+      grid.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+
+      function drawTiles() {
+        grid.innerHTML = '';
+        currentOrder.forEach((val, idx) => {
+          const tile = document.createElement('div');
+          tile.className = 'puzzle-tile' + (selectedIndex === idx ? ' selected' : '');
+          tile.textContent = val;
+          tile.onclick = () => {
+            if (isLocked) return;
+            speechSeqId++;
+            stopAutoMic();
+            if (selectedIndex === null) {
+              selectedIndex = idx;
+              drawTiles();
+            } else {
+              const temp = currentOrder[selectedIndex];
+              currentOrder[selectedIndex] = currentOrder[idx];
+              currentOrder[idx] = temp;
+              selectedIndex = null;
+              drawTiles();
+
+              if (currentOrder.join('|') === pieces.join('|')) {
+                isLocked = true;
+                const nama = getStudentFirstName();
+                const kalimatPujian = `Bagus sekali ${nama}! Puzzlenya tersusun rapi! ${guide.name} bangga padamu!`;
+                updateVoiceUI('praise', `🎉 ${kalimatPujian}`, '⭐ Rapi!');
+                speak(kalimatPujian, () => {
+                  nextActivity();
+                }, roleKey);
+              }
+            }
+          };
+          grid.appendChild(tile);
+        });
+      }
+      drawTiles();
+      stage.appendChild(grid);
+    }
+
+    function nextActivity() {
+      stopAutoMic();
+      currentActivityIndex++;
+      if (currentActivityIndex < currentModule.aktivitas.length) {
+        renderActivity();
+      } else {
+        speechSeqId++;
+        document.getElementById('progressBar').style.width = '100%';
+        const key = `${currentUser.usia}_${currentModule.modulId}`;
+        const nama = getStudentFirstName();
+
+        google.script.run.withSuccessHandler(res => {
+          if (res.ok) {
+            currentUser.stars = res.stars;
+            currentUser.completed = res.completed;
+            saveSession(currentUser);
+            document.getElementById('totalStars').textContent = res.stars;
+          }
+        }).saveStudentProgress(currentUser.id, key);
+
+        document.getElementById('celebrationMascot').innerHTML = MASCOT_SVGS.nusa;
+        document.getElementById('celebrationText').textContent =
+          `Hebat sekali ${nama}! Kamu menyelesaikan ${currentModule.judul}.`;
+        document.getElementById('celebrationModal').classList.add('active');
+        speak(`Hore! Selamat ${nama}, kamu hebat sekali dan mendapatkan tiga bintang!`, null, 'nusa');
+      }
+    }
+
+    function closeCelebration() {
+      document.getElementById('celebrationModal').classList.remove('active');
+      handleBackToMap();
+    }
+  </script>
+
+<script>
+/* NUSA DEV GitHub/Cloudflare bridge. Index repair build: 2026-12-15-account-create-role-fix. Keep DEV-only API URL below. */
+const NUSA_DEV_API_URL = 'https://script.google.com/macros/s/AKfycbzGMD9LD8E2EUfIUgcltTjqfriEiLqSVn0YDCaZE0puUZ44X-3FAEIFjpLMoaiDWplblw/exec';
+function nusaDevCall(action, args) {
+  if (action === 'synthesizeSpeechCloud') return Promise.resolve({ok:false,message:'Gunakan suara perangkat.'});
+  // Normalize account payloads before sending them to the DEV API.
+  if (action === 'createAccount' && args && args[0]) {
+    const p = Object.assign({}, args[0]);
+    if (p.pass && !p.password) p.password = p.pass;
+    if (p.password && !p.pass) p.pass = p.password;
+    if (p.usia && !p.kelasUsia) p.kelasUsia = p.usia;
+    if (p.kelasUsia && !p.usia) p.usia = p.kelasUsia;
+    args = [p].concat(args.slice(1));
+  }
+  if (!NUSA_DEV_API_URL || NUSA_DEV_API_URL.indexOf('PASTE_') === 0) {
+    return Promise.reject(new Error('API DEV belum dipasang. Deploy proyek Apps Script DEV, lalu isi NUSA_DEV_API_URL di index.html.'));
+  }
+  const saved = (() => { try { return JSON.parse(localStorage.getItem('tk_esn_session_v1') || 'null'); } catch(e) { return null; } })();
+  const body = { action, args: args || [], token: (saved && saved.token) || '' };
+  return fetch(NUSA_DEV_API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body), redirect:'follow' })
+    .then(r => { if (!r.ok) throw new Error('API DEV mengembalikan HTTP ' + r.status); return r.json(); })
+    .then(res => {
+      if (res && res.user) res.user = nusaNormalizeUser(res.user, res.token || body.token);
+      if (res && Array.isArray(res.students)) res.students = res.students.map(u => nusaNormalizeUser(u, body.token));
+      if (res && res.message && !res.msg) res.msg = res.message;
+      if (action === 'getStudentsList') {
+        if (!res || res.ok === false) throw new Error((res && (res.message || res.msg)) || 'API gagal mengambil daftar siswa.');
+        return (res.students || []).map(nusaLegacyStudent);
+      }
+      if (action === 'getDashboardData') {
+        if (!res || res.ok !== true) throw new Error((res && (res.message || res.msg)) || 'API gagal mengambil rekap akun.');
+        if (!Array.isArray(res.users)) throw new Error('Respons API dashboard tidak memuat daftar users. Pastikan deployment Apps Script DEV terbaru aktif.');
+        return nusaLegacyUsers(res.users);
+      }
+      return res;
+    });
+}
+function nusaNormalizeUser(user, token) {
+  const u = Object.assign({}, user || {});
+  if (u.role === 'anak') u.role = 'siswa';
+  if (u.totalStars != null && u.stars == null) u.stars = Number(u.totalStars) || 0;
+  if (!u.completed) { u.completed = {}; for (let i=0;i<(Number(u.modulesCompleted)||0);i++) u.completed['done_'+i] = true; }
+  if (token) u.token = token;
+  return u;
+}
+function nusaLegacyStudent(user) { return nusaNormalizeUser(user, user.token); }
+function nusaLegacyUsers(users) { return (users || []).map(u => nusaNormalizeUser(u, u.token)); }
+(function installNusaGoogleScriptShim(){
+  const makeRunner = (success, failure) => new Proxy({}, {
+    get(_target, method) {
+      if (method === 'withSuccessHandler') return fn => makeRunner(fn, failure);
+      if (method === 'withFailureHandler') return fn => makeRunner(success, fn);
+      return (...args) => {
+        nusaDevCall(String(method), args).then(result => { if (success) success(result); }).catch(err => {
+          if (failure) failure(err);
+          else if (method !== 'synthesizeSpeechCloud') console.error('[NUSA DEV API]', err);
+        });
+      };
+    }
+  });
+  window.google = window.google || {};
+  window.google.script = window.google.script || {};
+  window.google.script.run = makeRunner(null, null);
+})();
+</script>
+
+</body>
+</html>
