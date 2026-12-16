@@ -1999,15 +1999,23 @@
 
     function saveStudentTeacher(studentId) {
       const select = document.getElementById('assignTeacher_' + studentId);
-      if (!select) return;
+      if (!select) return alert('Pilihan guru tidak ditemukan. Muat ulang dashboard dan coba lagi.');
+      const requestedTeacherId = String(select.value || '').trim();
       google.script.run
         .withSuccessHandler(res => {
-          if (!res || res.ok !== true) return alert((res && (res.message || res.msg)) || 'Penanggung jawab gagal diperbarui.');
-          alert(res.message || 'Guru penanggung jawab diperbarui.');
+          if (!res || res.ok !== true) {
+            alert('Penugasan TIDAK tersimpan.\n\nDetail: ' + ((res && (res.message || res.msg)) || 'Backend tidak mengonfirmasi penyimpanan.'));
+            return;
+          }
+          if (String(res.assignedTeacherId == null ? '' : res.assignedTeacherId) !== requestedTeacherId) {
+            alert('Backend memberi respons sukses, tetapi hasil verifikasi penugasan tidak cocok. Jangan anggap perubahan tersimpan; muat ulang dashboard dan periksa USERS.');
+            return;
+          }
+          alert(res.message || 'Penugasan guru tersimpan dan terverifikasi.');
           refreshDashboard();
         })
-        .withFailureHandler(err => alert('Gagal menyimpan penanggung jawab: ' + ((err && err.message) || err)))
-        .assignStudentTeacher({studentId:studentId,assignedTeacherId:select.value});
+        .withFailureHandler(err => alert('Penugasan TIDAK tersimpan.\n\nDetail: ' + ((err && err.message) || err || 'Kesalahan API DEV.')))
+        .assignStudentTeacher({studentId:studentId,assignedTeacherId:requestedTeacherId});
     }
 
     function addStudent() {
