@@ -1,12 +1,12 @@
 const U5_M1 = {
   "modulId": 1,
   "judul": "Pulau Huruf Vokal (A-I-U-E-O)",
-  "pemandu": "elena",
+  "pemandu": "Nusa",
   "ikon": "🔤",
   "aktivitas": [
     {
       "tipe": "PILIH_GAMBAR",
-      "suara": "N mengajakmu mengenal huruf vokal A! Gambar mana yang namanya berawalan huruf A?",
+      "suara": "Nusa mengajakmu mengenal huruf vokal A! Gambar mana yang namanya berawalan huruf A?",
       "opsi": [
         {
           "emoji": "🍎",
