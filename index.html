@@ -261,6 +261,7 @@
 
     .screen {
       display: none;
+      animation: fadeSoft 0.25s ease;
     }
     .screen.active { display: block; }
 
@@ -876,12 +877,22 @@
     .nusa-result-stat span { font-size:.82rem; font-weight:700; }
     .nusa-result-button { border:0; border-radius:16px; padding:14px 20px; width:100%; font:inherit; font-weight:800; color:white; background:#267653; box-shadow:0 4px 0 #174e36; cursor:pointer; }
     @keyframes nusaResultPop { from { opacity:0; transform:translateY(8px) scale(.96); } to { opacity:1; transform:translateY(0) scale(1); } }
-75% { width: 72%; opacity: 1; }
+  
+    /* Session validation must not hide the cached page; refresh data in the background. */
+    body.session-restoring::after {
+      content: "";
+      position: fixed; top: 0; left: 0; width: 0; height: 3px;
+      background: #2f8a62; z-index: 99999;
+      animation: nusaRestoreProgress 1.4s ease-in-out infinite;
+    }
+    @keyframes nusaRestoreProgress {
+      0% { width: 0; opacity: .75; }
+      75% { width: 72%; opacity: 1; }
       100% { width: 92%; opacity: .2; }
     }
 </style>
 </head>
-<body>
+<body class="session-restoring">
 
   <div class="tablet-shell">
     <!-- ================= LEFT SIDEBAR ================= -->
@@ -1566,7 +1577,7 @@
       document.getElementById('sidebarMascotLogo').innerHTML = MASCOT_SVGS.nusa;
       const savedUser = loadSavedSession();
 
-      // FAST RESTORE: paint the last known screen immediately; never blank the UI while network validation runs.
+      // Paint the last known screen immediately; do not wait for network validation to show the UI.
       if (savedUser && savedUser.token && ['siswa', 'anak', 'admin', 'guru'].includes(savedUser.role)) {
         const cachedUser = nusaNormalizeUser(savedUser, savedUser.token);
         currentUser = cachedUser;
@@ -1647,7 +1658,7 @@
     }
 
     function finishSessionRestore() {
-      /* Intentionally no-op: never hide the cached screen while checking the session. */
+      document.body.classList.remove('session-restoring');
     }
 
     function loadStudentsForLogin() {
