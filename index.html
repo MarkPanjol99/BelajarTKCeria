@@ -1572,7 +1572,8 @@
     // =========================================================================
     // INIT & RESTORE SESSION
     // =========================================================================
-    window.onload = () => {
+    // Start as soon as HTML is parsed; window.onload waits for fonts/images and made refresh feel slow.
+    document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('sidebarMascotLogo').innerHTML = MASCOT_SVGS.nusa;
       const savedUser = loadSavedSession();
 
@@ -1627,7 +1628,7 @@
         clearSavedSession();
         loadStudentsForLogin();
       }
-    };
+    });
 
     function setSidebarMode(mode) {
       document.getElementById('snavGuest').style.display = mode === 'guest' ? 'flex' : 'none';
@@ -1934,7 +1935,14 @@
         .catch(err => {
           console.error('[NUSA DEV] Gagal memuat rekap dashboard:', err);
           const detail = (err && err.message) || String(err || 'Kesalahan tidak diketahui');
-          alert('Rekap dashboard gagal dimuat.\n\nDetail: ' + detail + '\n\nPeriksa sesi dan respons API DEV.');
+          const statusEl = document.getElementById('dashboardLoadError');
+          if (statusEl) {
+            statusEl.textContent = 'Rekap belum tersedia. Periksa koneksi API DEV lalu coba muat ulang.';
+            statusEl.style.display = 'block';
+            statusEl.title = detail;
+          } else {
+            alert('Rekap dashboard gagal dimuat.\n\nDetail: ' + detail + '\n\nPeriksa sesi dan respons API DEV.');
+          }
         });
     }
 
